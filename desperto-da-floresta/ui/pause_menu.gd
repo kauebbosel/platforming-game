@@ -543,4 +543,3 @@ func _on_button_pressed(index: int) -> void:
 	_area = Area.BUTTONS
 	_button_index = index
 	_activate()
-
