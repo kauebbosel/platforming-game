@@ -16,6 +16,8 @@ var _hint: Label
 
 
 func _ready() -> void:
+	MusicManager.play_music(preload("res://soundtrack/Menu_principal.mp3"))
+	$DeathSFX.play()
 	_build()
 
 

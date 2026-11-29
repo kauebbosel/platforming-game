@@ -36,7 +36,9 @@ var _menu_open: bool = false
 var _leaving: bool = false
 
 
-func _ready() -> void:
+func _ready() -> void:	
+	MusicManager.play_music(preload("res://soundtrack/Clareira.mp3"))
+
 	_menu.visible = false
 	_prompt.visible = false
 	_roll_offers()

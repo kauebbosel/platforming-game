@@ -40,6 +40,7 @@ static func play(host: Node, lines: Array, skippable: bool = true) -> void:
 
 
 func _ready() -> void:
+	MusicManager.play_music(preload("res://soundtrack/Menu_principal.mp3"))
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()

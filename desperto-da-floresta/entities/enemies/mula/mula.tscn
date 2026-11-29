@@ -84,7 +84,7 @@ script = ExtResource("13_dead")
 
 [node name="ChargeSFX" type="AudioStreamPlayer2D" parent="." unique_id=2000844812]
 stream = ExtResource("15_bi4lv")
-volume_db = 10.0
+volume_db = 1.252
 pitch_scale = 1.3
 
 [node name="FireSFX" type="AudioStreamPlayer2D" parent="." unique_id=1223268011]

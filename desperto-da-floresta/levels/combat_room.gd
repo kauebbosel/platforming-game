@@ -34,6 +34,7 @@ var _exit_requested: bool = false
 
 
 func _ready() -> void:
+	MusicManager.play_music(preload("res://soundtrack/Floresta.mp3"))
 	_exit.visible = false
 	_exit.monitoring = false
 	_exit.body_entered.connect(_on_exit_body_entered)

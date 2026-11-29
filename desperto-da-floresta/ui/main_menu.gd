@@ -30,6 +30,7 @@ func _ready() -> void:
 	# O cursor só pode ser posicionado depois que o layout calcula o tamanho dos botões.
 	await get_tree().process_frame
 	_place_cursor()
+	MusicManager.play_music(preload("res://soundtrack/Menu_principal.mp3"))
 
 
 func _unhandled_input(event: InputEvent) -> void:

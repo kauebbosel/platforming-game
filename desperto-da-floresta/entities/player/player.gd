@@ -301,7 +301,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _on_attack_component_active_started() -> void:
 		$AttackSFX.pitch_scale = randf_range(0.9, 1.1)
-		$AttackSFX.play(0.5)
+		$AttackSFX.play(1)
 
 
 func _on_attack_component_hit_landed(hurtbox: Hurtbox) -> void:

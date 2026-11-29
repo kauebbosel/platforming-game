@@ -123,6 +123,7 @@ var _stat_leaves: Label
 
 ## Abre o menu (ou devolve o que já estiver aberto). `host` é um nó da cena atual.
 static func open(host: Node) -> PauseMenu:
+
 	var existing: Array[Node] = host.get_tree().get_nodes_in_group(&"pause_menu")
 	if not existing.is_empty():
 		return existing[0] as PauseMenu
@@ -132,6 +133,7 @@ static func open(host: Node) -> PauseMenu:
 
 
 func _ready() -> void:
+	MusicManager.play_music(preload("res://soundtrack/Floresta.mp3"))
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group(&"pause_menu")
@@ -197,6 +199,7 @@ func _move(dx: int, dy: int) -> void:
 
 
 func _activate() -> void:
+
 	if _area != Area.BUTTONS:
 		return
 	match _button_index:
