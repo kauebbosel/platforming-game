@@ -1,23 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bu1tkjfrvfua1"]
 
-[ext_resource type="Script" path="res://levels/combat_room.gd" id="1_room"]
-[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
-[ext_resource type="Script" path="res://levels/enemy_spawn.gd" id="3_spawn"]
-[ext_resource type="Script" path="res://components/camera/camera_rig.gd" id="4_cam"]
-[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_hud"]
-[ext_resource type="Script" path="res://entities/hazards/spikes.gd" id="6_spk"]
-[ext_resource type="Script" path="res://entities/hazards/vine.gd" id="7_vine"]
-[ext_resource type="PackedScene" path="res://entities/enemies/mapinguari/mapinguari.tscn" id="11_mapi"]
+[ext_resource type="Script" uid="uid://bb55dcipv5iix" path="res://levels/combat_room.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://cl1nmi42voduh" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://b77sw0t2k7ijp" path="res://levels/enemy_spawn.gd" id="3_spawn"]
+[ext_resource type="Script" uid="uid://ce0fu2nsbfacq" path="res://components/camera/camera_rig.gd" id="4_cam"]
+[ext_resource type="PackedScene" uid="uid://d1xit5n6l7024" path="res://ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" uid="uid://y7rf86ihhky5" path="res://entities/hazards/spikes.gd" id="6_spk"]
+[ext_resource type="Script" uid="uid://ce5igy2secqas" path="res://entities/hazards/vine.gd" id="7_vine"]
+[ext_resource type="PackedScene" uid="uid://b7ucwvm8012bi" path="res://entities/enemies/mapinguari/mapinguari.tscn" id="11_mapi"]
 [ext_resource type="PackedScene" path="res://entities/enemies/corpo_seco/corpo_seco.tscn" id="12_cs"]
 [ext_resource type="PackedScene" path="res://entities/enemies/cuca/cuca_sentinela.tscn" id="14_sent"]
-[ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
-
-[sub_resource type="RectangleShape2D" id="wall_shape"]
-size = Vector2(20, 360)
-
-[sub_resource type="RectangleShape2D" id="door_shape"]
-size = Vector2(26, 44)
+[ext_resource type="Texture2D" uid="uid://bfvwm5eacxbjm" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
+[ext_resource type="Script" uid="uid://bhdg7rfqdyhxl" path="res://levels/tile_block.gd" id="tb_script"]
 
 [sub_resource type="RectangleShape2D" id="floor_0"]
 size = Vector2(71.11, 40)
@@ -34,193 +28,195 @@ size = Vector2(42.67, 20)
 [sub_resource type="RectangleShape2D" id="pit_1"]
 size = Vector2(42.67, 20)
 
-[sub_resource type="RectangleShape2D" id="plat_184.89"]
+[sub_resource type="RectangleShape2D" id="wall_shape"]
+size = Vector2(20, 360)
+
+[sub_resource type="RectangleShape2D" id="plat_184_89"]
 size = Vector2(184.89, 8)
 
-[node name="CombatRoom" type="Node2D"]
-script = ExtResource("1_room")
-allow_modifier = false
-reward_offset = Vector2(0, 22)
+[sub_resource type="RectangleShape2D" id="door_shape"]
+size = Vector2(26, 44)
 
-[node name="Background" type="CanvasLayer" parent="."]
+[node name="CombatRoom" type="Node2D" unique_id=1600000675]
+script = ExtResource("1_room")
+reward_offset = Vector2(0, 22)
+allow_modifier = false
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=365813359]
 layer = -10
 
-[node name="Image" type="TextureRect" parent="Background"]
-mouse_filter = 2
+[node name="Image" type="TextureRect" parent="Background" unique_id=956648]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("bg_forest")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Floor0" type="StaticBody2D" parent="."]
+[node name="Floor0" type="StaticBody2D" parent="." unique_id=692842378]
 position = Vector2(35.56, 330)
 
-[node name="Tiles" type="Node2D" parent="Floor0"]
+[node name="Tiles" type="Node2D" parent="Floor0" unique_id=1529479186]
 script = ExtResource("tb_script")
 style = 2
 width = 71.11
 surface_y = -20
 depth = 48
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor0" unique_id=651466546]
 shape = SubResource("floor_0")
 
-[node name="Floor1" type="StaticBody2D" parent="."]
+[node name="Floor1" type="StaticBody2D" parent="." unique_id=399235649]
 position = Vector2(320, 330)
 
-[node name="Tiles" type="Node2D" parent="Floor1"]
+[node name="Tiles" type="Node2D" parent="Floor1" unique_id=932852690]
 script = ExtResource("tb_script")
 style = 2
 width = 412.44
 surface_y = -20
 depth = 48
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor1" unique_id=1224974042]
 shape = SubResource("floor_1")
 
-[node name="Floor2" type="StaticBody2D" parent="."]
+[node name="Floor2" type="StaticBody2D" parent="." unique_id=1355678613]
 position = Vector2(604.44, 330)
 
-[node name="Tiles" type="Node2D" parent="Floor2"]
+[node name="Tiles" type="Node2D" parent="Floor2" unique_id=762848684]
 script = ExtResource("tb_script")
 style = 2
 width = 71.11
 surface_y = -20
 depth = 48
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor2" unique_id=588395414]
 shape = SubResource("floor_2")
 
-[node name="PitBottom0" type="StaticBody2D" parent="."]
+[node name="PitBottom0" type="StaticBody2D" parent="." unique_id=1218911017]
 position = Vector2(92.44, 340)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="PitBottom0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PitBottom0" unique_id=582647473]
 shape = SubResource("pit_0")
 
-[node name="Polygon2D" type="Polygon2D" parent="PitBottom0"]
+[node name="Polygon2D" type="Polygon2D" parent="PitBottom0" unique_id=1146687339]
 color = Color(0.15, 0.1, 0.08, 1)
 polygon = PackedVector2Array(-21.33, -10, 21.33, -10, 21.33, 10, -21.33, 10)
 
-[node name="Spikes1" type="Area2D" parent="."]
+[node name="Spikes1" type="Area2D" parent="." unique_id=768043237]
 position = Vector2(92.44, 330)
 script = ExtResource("6_spk")
 width = 40.67
 damage = 10
 hurts_enemies = true
 
-[node name="PitBottom1" type="StaticBody2D" parent="."]
+[node name="PitBottom1" type="StaticBody2D" parent="." unique_id=967754103]
 position = Vector2(547.56, 340)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="PitBottom1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PitBottom1" unique_id=595141658]
 shape = SubResource("pit_1")
 
-[node name="Polygon2D" type="Polygon2D" parent="PitBottom1"]
+[node name="Polygon2D" type="Polygon2D" parent="PitBottom1" unique_id=836890919]
 color = Color(0.15, 0.1, 0.08, 1)
 polygon = PackedVector2Array(-21.33, -10, 21.33, -10, 21.33, 10, -21.33, 10)
 
-[node name="Spikes2" type="Area2D" parent="."]
+[node name="Spikes2" type="Area2D" parent="." unique_id=979278072]
 position = Vector2(547.56, 330)
 script = ExtResource("6_spk")
 width = 40.67
 damage = 10
 hurts_enemies = true
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=1809651829]
 position = Vector2(-10, 180)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft" unique_id=1554755208]
 shape = SubResource("wall_shape")
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=1358946889]
 position = Vector2(650, 180)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=253241336]
 shape = SubResource("wall_shape")
 
-[node name="Platform1" type="StaticBody2D" parent="."]
+[node name="Platform1" type="StaticBody2D" parent="." unique_id=363185204]
 position = Vector2(206.22, 274)
 
-[node name="Tiles" type="Node2D" parent="Platform1"]
+[node name="Tiles" type="Node2D" parent="Platform1" unique_id=1972569160]
 script = ExtResource("tb_script")
 style = 2
 width = 184.89
-surface_y = -4
-depth = 32
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
-shape = SubResource("plat_184.89")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1" unique_id=805176658]
+shape = SubResource("plat_184_89")
 one_way_collision = true
 
-[node name="Platform2" type="StaticBody2D" parent="."]
+[node name="Platform2" type="StaticBody2D" parent="." unique_id=847829390]
 position = Vector2(433.78, 274)
 
-[node name="Tiles" type="Node2D" parent="Platform2"]
+[node name="Tiles" type="Node2D" parent="Platform2" unique_id=486041848]
 script = ExtResource("tb_script")
 style = 2
 width = 184.89
-surface_y = -4
-depth = 32
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2"]
-shape = SubResource("plat_184.89")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2" unique_id=104301493]
+shape = SubResource("plat_184_89")
 one_way_collision = true
 
-[node name="Vine1" type="Area2D" parent="."]
+[node name="Vine1" type="Area2D" parent="." unique_id=1302723796]
 position = Vector2(64, 230)
 script = ExtResource("7_vine")
 length = 80
 
-[node name="Vine2" type="Area2D" parent="."]
+[node name="Vine2" type="Area2D" parent="." unique_id=2003427340]
 position = Vector2(576, 230)
 script = ExtResource("7_vine")
 length = 80
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=1118250463]
 
-[node name="EnemySpawn1" type="Marker2D" parent="Spawns"]
+[node name="EnemySpawn1" type="Marker2D" parent="Spawns" unique_id=1670272687]
 position = Vector2(192, 240)
 script = ExtResource("3_spawn")
 enemy_scene = ExtResource("14_sent")
 
-[node name="EnemySpawn2" type="Marker2D" parent="Spawns"]
+[node name="EnemySpawn2" type="Marker2D" parent="Spawns" unique_id=427942088]
 position = Vector2(448, 269)
 script = ExtResource("3_spawn")
 enemy_scene = ExtResource("12_cs")
 
-[node name="EnemySpawn3" type="Marker2D" parent="Spawns"]
+[node name="EnemySpawn3" type="Marker2D" parent="Spawns" unique_id=1382439469]
 position = Vector2(320, 309)
 script = ExtResource("3_spawn")
 enemy_scene = ExtResource("11_mapi")
 
-[node name="ExitDoor" type="Area2D" parent="."]
+[node name="ExitDoor" type="Area2D" parent="." unique_id=899101277]
 position = Vector2(604.44, 288)
 collision_layer = 64
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor" unique_id=255419505]
 shape = SubResource("door_shape")
 
-[node name="Polygon2D" type="Polygon2D" parent="ExitDoor"]
+[node name="Polygon2D" type="Polygon2D" parent="ExitDoor" unique_id=142586697]
 color = Color(0.95, 0.8, 0.35, 0.9)
 polygon = PackedVector2Array(-13, -22, 13, -22, 13, 22, -13, 22)
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
+[node name="Player" parent="." unique_id=723945923 instance=ExtResource("2_player")]
 position = Vector2(35.56, 309)
 
-[node name="CameraRig" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+[node name="CameraRig" type="Camera2D" parent="." unique_id=1485541727 node_paths=PackedStringArray("target")]
 script = ExtResource("4_cam")
 mode = 1
 target = NodePath("../Player")
 
-[node name="Hud" parent="." instance=ExtResource("5_hud")]
+[node name="Hud" parent="." unique_id=682933292 instance=ExtResource("5_hud")]
 
-[node name="Overlay" type="CanvasLayer" parent="."]
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=2050136371]
 
-[node name="Message" type="Label" parent="Overlay"]
+[node name="Message" type="Label" parent="Overlay" unique_id=721167959]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -232,4 +228,3 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 10
 text = "Sala limpa!"
 horizontal_alignment = 1
-
