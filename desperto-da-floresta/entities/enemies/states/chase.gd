@@ -52,4 +52,3 @@ func update_walk_sfx() -> void:
 			walk_sfx.play()
 	else:
 		walk_sfx.stop()
-

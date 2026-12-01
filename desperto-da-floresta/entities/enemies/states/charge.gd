@@ -56,4 +56,3 @@ func physics_update(delta: float) -> void:
 	if not enemy.attack.is_attacking():
 		enemy.attack_cooldown_left = enemy.data.attack_cooldown
 		state_machine.transition_to("chase")
-
