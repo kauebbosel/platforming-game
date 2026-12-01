@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://d1xit5n6l7024" path="res://ui/hud.tscn" id="5_hud"]
 [ext_resource type="Script" uid="uid://y7rf86ihhky5" path="res://entities/hazards/spikes.gd" id="6_spk"]
 [ext_resource type="PackedScene" uid="uid://dvvd50pufdawb" path="res://entities/enemies/mula/mula.tscn" id="10_mula"]
-[ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
+[ext_resource type="Texture2D" uid="uid://bfvwm5eacxbjm" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
+[ext_resource type="Script" uid="uid://bhdg7rfqdyhxl" path="res://levels/tile_block.gd" id="tb_script"]
 
 [sub_resource type="RectangleShape2D" id="floor_0"]
 size = Vector2(640, 40)
@@ -26,16 +26,16 @@ size = Vector2(26, 44)
 script = ExtResource("1_room")
 allow_modifier = false
 
-[node name="Background" type="CanvasLayer" parent="."]
+[node name="Background" type="CanvasLayer" parent="." unique_id=118113154]
 layer = -10
 
-[node name="Image" type="TextureRect" parent="Background"]
-mouse_filter = 2
+[node name="Image" type="TextureRect" parent="Background" unique_id=914989792]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("bg_forest")
 expand_mode = 1
 stretch_mode = 6
@@ -43,7 +43,7 @@ stretch_mode = 6
 [node name="Floor0" type="StaticBody2D" parent="." unique_id=2008413309]
 position = Vector2(320, 330)
 
-[node name="Tiles" type="Node2D" parent="Floor0"]
+[node name="Tiles" type="Node2D" parent="Floor0" unique_id=1157218819]
 script = ExtResource("tb_script")
 style = 2
 width = 640
@@ -68,12 +68,10 @@ shape = SubResource("wall_shape")
 [node name="Platform1" type="StaticBody2D" parent="." unique_id=1625123431]
 position = Vector2(200, 265)
 
-[node name="Tiles" type="Node2D" parent="Platform1"]
+[node name="Tiles" type="Node2D" parent="Platform1" unique_id=740107765]
 script = ExtResource("tb_script")
 style = 2
 width = 70
-surface_y = -4
-depth = 32
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1" unique_id=1055587927]
 shape = SubResource("plat_70")
@@ -82,12 +80,10 @@ one_way_collision = true
 [node name="Platform2" type="StaticBody2D" parent="." unique_id=1548178767]
 position = Vector2(430, 265)
 
-[node name="Tiles" type="Node2D" parent="Platform2"]
+[node name="Tiles" type="Node2D" parent="Platform2" unique_id=1618754687]
 script = ExtResource("tb_script")
 style = 2
 width = 70
-surface_y = -4
-depth = 32
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2" unique_id=459421340]
 shape = SubResource("plat_70")
@@ -158,4 +154,3 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 10
 text = "Sala limpa!"
 horizontal_alignment = 1
-
