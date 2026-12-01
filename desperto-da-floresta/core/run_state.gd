@@ -41,6 +41,11 @@ var capped_stats: Array[StringName] = []
 ## elite (o índice é contado entre os pontos de nascimento).
 var elite_affix: int = -1
 var elite_slot: int = 0
+## Ambiente da sala de combate em que o Valtair está (RoomModifier.Id): o SceneManager preenche ao
+## escolher o nó do mapa e a CombatRoom lê ao nascer. 0 = sem ambiente.
+var room_modifier: int = 0
+## Sala de combate sorteada para o nó atual (id de CombatRooms). O SceneManager preenche.
+var combat_room: StringName = &"clareira"
 
 
 func _ready() -> void:
@@ -167,6 +172,8 @@ func reset() -> void:
 	map_seed = 0
 	elite_affix = -1
 	elite_slot = 0
+	room_modifier = 0
+	combat_room = &"clareira"
 
 
 func begin_room() -> void:

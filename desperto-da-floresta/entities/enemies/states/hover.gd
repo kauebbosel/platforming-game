@@ -12,10 +12,16 @@ const BOB_SPEED: float = 3.0
 const HEIGHT_GAIN: float = 4.0
 
 var _t: float = 0.0
+## Posto da sentinela (EnemyData.anchor_radius > 0): onde ele estava ao perceber o Valtair pela 1ª vez.
+var _anchor: Vector2 = Vector2.ZERO
+var _anchor_set: bool = false
 
 
 func enter() -> void:
 	_t = randf() * TAU  # cada voador oscila em fase diferente
+	if not _anchor_set:
+		_anchor = enemy.global_position
+		_anchor_set = true
 	var sfx = enemy.get_node_or_null("FlySFX")
 	if sfx != null:
 		sfx.play()
@@ -42,6 +48,10 @@ func physics_update(delta: float) -> void:
 	# Vertical: altura fixa acima dos pés do alvo, com uma leve oscilação.
 	_t += delta
 	var goal_y: float = target.global_position.y - data.hover_height + sin(_t * BOB_SPEED) * BOB_AMPLITUDE
+	# Sentinela: guarda o posto onde nasceu em vez de acompanhar o Valtair.
+	if data.anchor_radius > 0.0:
+		want_x = _sentinel_want_x(to_target.x)
+		goal_y = _anchor.y + sin(_t * BOB_SPEED) * BOB_AMPLITUDE
 	var want_y: float = clampf((goal_y - enemy.global_position.y) * HEIGHT_GAIN, -data.move_speed, data.move_speed)
 
 	enemy.velocity = enemy.velocity.move_toward(Vector2(want_x, want_y), data.fly_acceleration * delta)
@@ -59,3 +69,15 @@ func exit() -> void:
 	var sfx = enemy.get_node_or_null("FlySFX")
 	if sfx != null:
 		sfx.stop()
+
+
+## Sentinela: volta ao posto, recua se o Valtair chega perto demais e nunca passa do raio.
+func _sentinel_want_x(to_target_x: float) -> float:
+	var data: EnemyData = enemy.data
+	var off: float = enemy.global_position.x - _anchor.x
+	var want: float = clampf(-off * 2.0, -data.move_speed, data.move_speed)
+	if absf(to_target_x) < data.keep_distance_min:
+		want = -signf(to_target_x) * data.move_speed
+	if absf(off) >= data.anchor_radius and signf(want) == signf(off):
+		want = 0.0
+	return want

@@ -18,3 +18,4 @@ leaves_max = 5
 hurt_duration = 0.15
 knockback_scale = 0.3
 deals_fire = true
+kick_range = 36.0

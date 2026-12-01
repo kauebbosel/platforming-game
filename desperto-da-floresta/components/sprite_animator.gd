@@ -12,7 +12,7 @@ extends Node
 ##   { "air": a, "ground": b, "landed": c } -> a no ar, b no chão antes de saltar, c depois de pousar
 ## Estados que o perfil não cita usam a animação `default`.
 ## Uma animação com `phases` acompanha as fases do AttackComponent do inimigo (startup/active/
-## recovery) em vez de rodar por tempo.
+## recovery) em vez de rodar por tempo; `phase_fps` pode ser um número ou um dicionário por fase.
 ## `offset` mantém os pés e o centro do corpo onde o sprite estático estava: o X é espelhado
 ## junto com o flip_h do Sprite2D (o Godot não espelha o `offset`).
 
@@ -34,6 +34,7 @@ var _airborne: bool = false
 var _phase: int = -1
 var _phase_time: float = 0.0
 var _ok: bool = false
+var _base_scale: Vector2 = Vector2.ONE
 
 
 func _ready() -> void:
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_sprite = _enemy.get_node_or_null("Sprite2D") as Sprite2D
 	if _sprite == null:
 		return
+	_base_scale = _sprite.scale
 	_data = PROFILES[profile]
 	var anims: Dictionary = _data["anims"]
 	for anim_id in anims:
@@ -52,6 +54,8 @@ func _ready() -> void:
 		if _textures.has(path):
 			continue
 		if not ResourceLoader.exists(path):
+			if anims[anim_id].get("optional", false):
+				continue  # animação opcional sem textura: o estado usa a animação padrão
 			push_warning("SpriteAnimator: textura não encontrada (%s). O inimigo fica com o sprite estático." % path)
 			return
 		_textures[path] = load(path)
@@ -93,7 +97,7 @@ func _resolve(state: String) -> StringName:
 
 func _play(anim_id: StringName) -> void:
 	var anims: Dictionary = _data["anims"]
-	if not anims.has(anim_id):
+	if not anims.has(anim_id) or not _textures.has(anims[anim_id]["tex"]):
 		anim_id = _data["default"]
 	_current_id = anim_id
 	_current = anims[anim_id]
@@ -104,6 +108,8 @@ func _play(anim_id: StringName) -> void:
 	_sprite.hframes = _current["hframes"]
 	_sprite.vframes = _current.get("vframes", 1)
 	_sprite.frame = (_current["frames"] as Array)[0]
+	# `scale` (opcional) corrige animações desenhadas em outro tamanho que as demais.
+	_sprite.scale = _base_scale * float(_current.get("scale", 1.0))
 
 
 func _advance(delta: float) -> void:
@@ -114,7 +120,9 @@ func _advance(delta: float) -> void:
 			_phase_time = 0.0
 		_phase_time += delta
 		var list: Array = _current["phases"].get(ATTACK_PHASES[phase], _current["frames"])
-		var phase_index: int = mini(int(_phase_time * float(_current.get("phase_fps", 12.0))), list.size() - 1)
+		var fps_spec: Variant = _current.get("phase_fps", 12.0)
+		var phase_fps: float = float(fps_spec.get(ATTACK_PHASES[phase], 12.0)) if fps_spec is Dictionary else float(fps_spec)
+		var phase_index: int = mini(int(_phase_time * phase_fps), list.size() - 1)
 		_sprite.frame = list[phase_index]
 		return
 	var frames: Array = _current["frames"]
@@ -148,6 +156,7 @@ const PROFILES := {
 		"states": {
 			"chase": &"walk",
 			"charge": { "moving": &"run", "still": &"idle" },
+			"kick": &"kick",
 		},
 		"anims": {
 			&"idle": {
@@ -156,7 +165,7 @@ const PROFILES := {
 				"frames": [0],
 				"fps": 1.0,
 				"loop": true,
-				"offset": Vector2(0, -18),
+				"offset": Vector2(-1, -14),
 			},
 			&"walk": {
 				"tex": "res://assets/art/anim/mula_walk.png",
@@ -164,7 +173,7 @@ const PROFILES := {
 				"frames": [0, 1, 2, 3, 4, 5, 6, 7],
 				"fps": 12.0,
 				"loop": true,
-				"offset": Vector2(0, -18),
+				"offset": Vector2(-1, -14),
 			},
 			&"run": {
 				"tex": "res://assets/art/anim/mula_walk.png",
@@ -172,13 +181,26 @@ const PROFILES := {
 				"frames": [0, 1, 2, 3, 4, 5, 6, 7],
 				"fps": 18.0,
 				"loop": true,
-				"offset": Vector2(0, -18),
+				"offset": Vector2(-1, -14),
+			},
+			# Coice: AJUSTE `tex`, `hframes`/`vframes` e os quadros de `phases` à sua spritesheet.
+			# Enquanto o arquivo não existir a Mula usa o sprite parado no coice (e as cores de aviso).
+			&"kick": {
+				"optional": true,
+				"tex": "res://assets/art/anim/mula_kick.png",
+				"hframes": 6,
+				"frames": [0, 1, 2, 3, 4, 5],
+				"fps": 12.0,
+				"loop": false,
+				"offset": Vector2(-1, -14),
+				"phases": { "idle": [0], "startup": [0, 1, 2], "active": [3, 4], "recovery": [5] },
+				"phase_fps": { "startup": 9.0, "active": 15.0, "recovery": 4.0 },
 			},
 		},
 	},
 	"mapinguari": {
 		"default": &"idle",
-		"states": { "chase": &"walk" },
+		"states": { "chase": &"walk", "attack": &"attack" },
 		"anims": {
 			&"idle": {
 				"tex": "res://assets/art/anim/mapinguari_walk.png",
@@ -195,6 +217,17 @@ const PROFILES := {
 				"fps": 6.0,
 				"loop": true,
 				"offset": Vector2(0, -20),
+			},
+			&"attack": {
+				"tex": "res://assets/art/anim/mapinguari_double_claw.png",
+				"hframes": 9,
+				"frames": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+				"fps": 10.0,
+				"loop": true,
+				"scale": 0.91,
+				"offset": Vector2(0, -24.6),
+				"phases": { "idle": [0], "startup": [0, 1, 2], "active": [3, 4], "recovery": [5, 6, 7, 8] },
+				"phase_fps": { "startup": 5.0, "active": 15.0, "recovery": 7.0 },
 			},
 		},
 	},
@@ -338,3 +371,4 @@ const PROFILES := {
 		},
 	},
 }
+

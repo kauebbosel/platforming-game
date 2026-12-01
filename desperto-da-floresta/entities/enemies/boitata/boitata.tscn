@@ -1,6 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cgnymlqr0jodf"]
 
-[ext_resource type="Script" path="res://entities/enemies/boitata/boitata.gd" id="1_boss"]
+[ext_resource type="Script" uid="uid://v34bfwide8jh" path="res://entities/enemies/boitata/boitata.gd" id="1_boss"]
 
-[node name="Boitata" type="Node2D"]
+[node name="Boitata" type="Node2D" unique_id=70497200]
 script = ExtResource("1_boss")
+damage_contato = 5
+sopro_windup = 1.0
+sopro_duration = 1.0
+sopro_rest = 0.5
+investida_rest = 1.5
+burn_time_end = 5.5

@@ -22,3 +22,6 @@ extends Resource
 ## Escala do sprite e deslocamento (para centralizar uma arte que não está no meio da célula).
 @export var sprite_scale: float = 1.0
 @export var sprite_offset: Vector2 = Vector2.ZERO
+## Atravessa plataformas finas (one-way): o tiro passa por elas em vez de se desfazer. Chão e
+## paredes sólidas continuam parando o tiro. Usado pelo tiro da Cuca e pelas pedras do Valtair.
+@export var pierces_one_way: bool = false

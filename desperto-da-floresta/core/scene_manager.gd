@@ -137,13 +137,20 @@ func _on_map_node_chosen(id: String, kind: int) -> void:
 	RunState.map_progress = _map.export_progress()
 	# Elite: qual afixo e qual inimigo da sala vira o elite (-1 = sala comum).
 	RunState.elite_affix = -1
+	# Ambiente da sala de combate (RoomModifier): sorteado pelo mapa, campo "env" do nó.
+	RunState.room_modifier = RoomModifier.Id.NONE
+	RunState.combat_room = CombatRooms.DEFAULT
+	if kind == MapLayout.Kind.COMBATE or kind == MapLayout.Kind.MINIBOSS:
+		RunState.room_modifier = int(MapLayout.NODES.get(id, {}).get("env", RoomModifier.Id.NONE))
+		# Sala de combate sorteada pelo mapa (campo "room"); o elite usa a Clareira.
+		RunState.combat_room = StringName(MapLayout.NODES.get(id, {}).get("room", CombatRooms.DEFAULT))
 	if kind == MapLayout.Kind.MINIBOSS:
 		var info: Dictionary = MapLayout.NODES.get(id, {})
 		RunState.elite_affix = int(info.get("affix", -1))
 		RunState.elite_slot = int(info.get("elite_slot", 0))
 	match kind:
 		MapLayout.Kind.COMBATE, MapLayout.Kind.MINIBOSS:  # o elite usa a mesma sala de combate
-			enter_room(COMBAT_ROOM_SCENE)
+			enter_room(CombatRooms.scene_of(RunState.combat_room))
 		MapLayout.Kind.DESCANSO:
 			enter_room(REST_SITE_SCENE)
 		MapLayout.Kind.MERCADORA:

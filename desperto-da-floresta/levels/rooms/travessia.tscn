@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/combat_room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://levels/enemy_spawn.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://components/camera/camera_rig.gd" id="4_cam"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://entities/hazards/spikes.gd" id="6_spk"]
+[ext_resource type="PackedScene" path="res://entities/enemies/mula/mula.tscn" id="10_mula"]
+[ext_resource type="PackedScene" path="res://entities/enemies/mapinguari/mapinguari.tscn" id="11_mapi"]
+[ext_resource type="PackedScene" path="res://entities/enemies/cuca/cuca.tscn" id="13_cuca"]
+[ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
+
+[sub_resource type="RectangleShape2D" id="wall_shape"]
+size = Vector2(20, 360)
+
+[sub_resource type="RectangleShape2D" id="door_shape"]
+size = Vector2(26, 44)
+
+[sub_resource type="RectangleShape2D" id="floor_0"]
+size = Vector2(640, 40)
+
+[sub_resource type="RectangleShape2D" id="plat_44"]
+size = Vector2(44, 8)
+
+[node name="CombatRoom" type="Node2D"]
+script = ExtResource("1_room")
+allow_modifier = false
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Image" type="TextureRect" parent="Background"]
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("bg_forest")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Floor0" type="StaticBody2D" parent="."]
+position = Vector2(320, 330)
+
+[node name="Tiles" type="Node2D" parent="Floor0"]
+script = ExtResource("tb_script")
+style = 1
+width = 640
+surface_y = -20
+depth = 48
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor0"]
+shape = SubResource("floor_0")
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+position = Vector2(-10, 180)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft"]
+shape = SubResource("wall_shape")
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+position = Vector2(650, 180)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
+shape = SubResource("wall_shape")
+
+[node name="Platform1" type="StaticBody2D" parent="."]
+position = Vector2(285, 274)
+
+[node name="Tiles" type="Node2D" parent="Platform1"]
+script = ExtResource("tb_script")
+style = 1
+width = 44
+surface_y = -4
+depth = 32
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
+shape = SubResource("plat_44")
+one_way_collision = true
+
+[node name="Platform2" type="StaticBody2D" parent="."]
+position = Vector2(355, 274)
+
+[node name="Tiles" type="Node2D" parent="Platform2"]
+script = ExtResource("tb_script")
+style = 1
+width = 44
+surface_y = -4
+depth = 32
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2"]
+shape = SubResource("plat_44")
+one_way_collision = true
+
+[node name="Spikes1" type="Area2D" parent="."]
+position = Vector2(320, 310)
+script = ExtResource("6_spk")
+width = 140
+damage = 10
+hurts_enemies = true
+launch_player = true
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="EnemySpawn1" type="Marker2D" parent="Spawns"]
+position = Vector2(540, 309)
+script = ExtResource("3_spawn")
+enemy_scene = ExtResource("10_mula")
+
+[node name="EnemySpawn2" type="Marker2D" parent="Spawns"]
+position = Vector2(580, 170)
+script = ExtResource("3_spawn")
+enemy_scene = ExtResource("13_cuca")
+
+[node name="EnemySpawn3" type="Marker2D" parent="Spawns"]
+position = Vector2(90, 309)
+script = ExtResource("3_spawn")
+enemy_scene = ExtResource("11_mapi")
+wave = 1
+delay = 0.5
+trigger_x = 430
+
+[node name="ExitDoor" type="Area2D" parent="."]
+position = Vector2(605, 288)
+collision_layer = 64
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor"]
+shape = SubResource("door_shape")
+
+[node name="Polygon2D" type="Polygon2D" parent="ExitDoor"]
+color = Color(0.95, 0.8, 0.35, 0.9)
+polygon = PackedVector2Array(-13, -22, 13, -22, 13, 22, -13, 22)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(60, 309)
+
+[node name="CameraRig" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("4_cam")
+mode = 1
+target = NodePath("../Player")
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Message" type="Label" parent="Overlay"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 40.0
+offset_right = 150.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 10
+text = "Sala limpa!"
+horizontal_alignment = 1
+
+
