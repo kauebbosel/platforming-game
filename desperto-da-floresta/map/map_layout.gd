@@ -74,6 +74,16 @@ const ELITES_ENABLED: bool = true
 const ELITE_LAYERS: Array[int] = [3, 6, 7, 8]
 const ELITE_COUNT: int = 2
 
+## Ambientes das salas de combate (RoomModifier): cada nó de combate pode ganhar um, com chance
+## ENV_CHANCE, só a partir de certa camada (o Parkour já ensinou espinhos antes; as brasas vêm
+## depois do Curupira). Cada ambiente aparece ao menos uma vez por mapa, se houver sala elegível.
+## Elites ficam limpos (ENV_ON_ELITES), porque o elite já é a dificuldade da sala.
+const ENV_ENABLED: bool = true
+const ENV_CHANCE: float = 0.5
+const ENV_SPIKES_FROM_LAYER: int = 2
+const ENV_EMBERS_FROM_LAYER: int = 6
+const ENV_ON_ELITES: bool = false
+
 ## Deslocamento aleatório (em coordenadas normalizadas) das posições, só para o mapa não
 ## parecer idêntico. Chefes não se mexem.
 const POS_JITTER := Vector2(0.02, 0.008)
@@ -201,6 +211,12 @@ static func describe(id: String) -> String:
 			title = "Elite %s" % EnemyAffix.name_of(affix)
 			lines.append(EnemyAffix.description_of(affix))
 	lines.append(String(KIND_HINTS.get(kind, "")))
+	var room: StringName = StringName(NODES[id].get("room", CombatRooms.DEFAULT))
+	if kind == Kind.COMBATE and room != CombatRooms.DEFAULT:
+		lines.append("Sala: %s. %s" % [CombatRooms.name_of(room), CombatRooms.hint_of(room)])
+	var env: int = int(NODES[id].get("env", 0))
+	if RoomModifier.is_valid(env):
+		lines.append("Ambiente: %s. %s" % [RoomModifier.name_of(env), RoomModifier.description_of(env)])
 	return title + "\n" + "\n".join(lines)
 
 
@@ -272,7 +288,73 @@ static func _roll(rng: RandomNumberGenerator) -> Dictionary:
 		pos.x += rng.randf_range(-POS_JITTER.x, POS_JITTER.x)
 		pos.y += rng.randf_range(-POS_JITTER.y, POS_JITTER.y)
 		nodes[id]["pos"] = pos
+
+	# 5) Ambientes das salas de combate (por último: não muda o resto do sorteio de uma semente).
+	_roll_rooms(nodes, rng)
+	_roll_environments(nodes, rng)
 	return nodes
+
+
+## Sorteia a sala (CombatRooms) de cada nó de combate, com peso, entre as que valem na camada.
+## O elite fica sempre na Clareira. Mesma semente, mesmas salas.
+static func _roll_rooms(nodes: Dictionary, rng: RandomNumberGenerator) -> void:
+	var combat_ids: Array = []
+	for id: String in nodes:
+		if int(nodes[id]["kind"]) == Kind.COMBATE:
+			combat_ids.append(id)
+	combat_ids.sort()  # ordem fixa: o sorteio só depende da semente
+	for id: String in combat_ids:
+		var options: Array = CombatRooms.candidates(layer_of(id))
+		var total: float = 0.0
+		for room_id: StringName in options:
+			total += CombatRooms.weight_of(room_id)
+		var roll: float = rng.randf() * total
+		var pick: StringName = CombatRooms.DEFAULT
+		for room_id: StringName in options:
+			roll -= CombatRooms.weight_of(room_id)
+			if roll <= 0.0:
+				pick = room_id
+				break
+		if pick != CombatRooms.DEFAULT:
+			nodes[id]["room"] = pick
+
+
+## Ambientes que uma sala desta camada pode receber.
+static func _env_candidates(layer: int) -> Array:
+	var out: Array = []
+	if layer >= ENV_SPIKES_FROM_LAYER:
+		out.append(RoomModifier.Id.ESPINHOS)
+	if layer >= ENV_EMBERS_FROM_LAYER:
+		out.append(RoomModifier.Id.BRASAS)
+	return out
+
+
+static func _roll_environments(nodes: Dictionary, rng: RandomNumberGenerator) -> void:
+	if not ENV_ENABLED:
+		return
+	var combat_ids: Array = []
+	for id: String in nodes:
+		var kind: int = nodes[id]["kind"]
+		var room_id: StringName = StringName(nodes[id].get("room", CombatRooms.DEFAULT))
+		if (kind == Kind.COMBATE or (kind == Kind.MINIBOSS and ENV_ON_ELITES)) and CombatRooms.allows_env(room_id):
+			combat_ids.append(id)
+	combat_ids.sort()  # ordem fixa: o sorteio só depende da semente
+	for id: String in combat_ids:
+		var options: Array = _env_candidates(layer_of(id))
+		if options.is_empty() or rng.randf() >= ENV_CHANCE:
+			continue
+		nodes[id]["env"] = options[rng.randi_range(0, options.size() - 1)]
+	# Garantia: cada ambiente aparece ao menos uma vez (numa sala ainda sem ambiente).
+	for env_id: int in [RoomModifier.Id.ESPINHOS, RoomModifier.Id.BRASAS]:
+		var present: bool = false
+		var eligible: Array = []
+		for id: String in combat_ids:
+			if int(nodes[id].get("env", 0)) == env_id:
+				present = true
+			elif not nodes[id].has("env") and _env_candidates(layer_of(id)).has(env_id):
+				eligible.append(id)
+		if not present and not eligible.is_empty():
+			nodes[eligible[rng.randi_range(0, eligible.size() - 1)]]["env"] = env_id
 
 
 ## Regras que o sorteio precisa respeitar:
