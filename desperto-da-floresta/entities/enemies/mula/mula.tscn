@@ -16,6 +16,9 @@
 [ext_resource type="Texture2D" uid="uid://cqoem8qab8k3k" path="res://assets/art/random/mula.png" id="14_tex"]
 [ext_resource type="AudioStream" uid="uid://cg86ujow8hbq5" path="res://assets/sfx/mula_andar.mp3" id="15_bi4lv"]
 [ext_resource type="AudioStream" uid="uid://crfgoskbnqrb8" path="res://assets/sfx/fogo.mp3" id="16_prwgk"]
+[ext_resource type="Script" path="res://components/sprite_animator.gd" id="99_anim"]
+[ext_resource type="Script" path="res://entities/enemies/states/kick.gd" id="17_kick"]
+[ext_resource type="Resource" path="res://entities/enemies/mula/mula_kick.tres" id="18_kickatk"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(26, 26)
@@ -76,6 +79,10 @@ script = ExtResource("10_chase")
 [node name="Charge" type="Node" parent="StateMachine" unique_id=1719454196]
 script = ExtResource("11_charge")
 
+[node name="Kick" type="Node" parent="StateMachine"]
+script = ExtResource("17_kick")
+attack_data = ExtResource("18_kickatk")
+
 [node name="Hurt" type="Node" parent="StateMachine" unique_id=2111802138]
 script = ExtResource("12_hurt")
 
@@ -100,3 +107,7 @@ pitch_scale = 1.78
 [connection signal="active_started" from="AttackComponent" to="." method="_on_attack_component_active_started"]
 [connection signal="attack_finished" from="AttackComponent" to="." method="_on_attack_component_attack_finished"]
 [connection signal="attack_started" from="AttackComponent" to="." method="_on_attack_component_attack_started"]
+
+[node name="SpriteAnimator" type="Node" parent="."]
+script = ExtResource("99_anim")
+profile = "mula"

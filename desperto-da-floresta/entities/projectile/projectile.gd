@@ -12,6 +12,9 @@ extends Area2D
 
 var _velocity: Vector2 = Vector2.ZERO
 var _life: float = 1.0
+var _anim_time: float = 0.0
+var _anim_fps: float = 10.0
+var _pierces_one_way: bool = false
 
 
 func _ready() -> void:
@@ -26,11 +29,18 @@ func setup(data: ProjectileData, direction: Vector2, shooter: CharacterBody2D, d
 	var dir: Vector2 = direction.normalized()
 	_velocity = dir * data.speed * speed_mult
 	sprite.modulate = data.tint
+	if data.texture != null:
+		sprite.texture = data.texture
+		sprite.hframes = maxi(1, data.hframes)
+		sprite.scale = Vector2.ONE * data.sprite_scale
+		sprite.offset = data.sprite_offset
+		_anim_fps = data.fps
 	_life = data.lifetime
 	hitbox.damage = roundi(data.damage * damage_mult)
 	hitbox.team = data.team
 	hitbox.knockback = data.knockback
 	hitbox.source = shooter  # a Hitbox usa isso para não acertar quem atirou
+	_pierces_one_way = data.pierces_one_way
 	if is_zero_approx(dir.y):
 		scale.x = signf(dir.x)  # espelha o projétil inteiro (sprite, formas e knockback)
 	else:
@@ -39,13 +49,27 @@ func setup(data: ProjectileData, direction: Vector2, shooter: CharacterBody2D, d
 
 func _physics_process(delta: float) -> void:
 	global_position += _velocity * delta
+	if sprite.hframes > 1:
+		_anim_time += delta
+		sprite.frame = int(_anim_time * _anim_fps) % sprite.hframes
 	_life -= delta
 	if _life <= 0.0:
 		queue_free()
 
 
-func _on_body_entered(_body: Node2D) -> void:
+func _on_body_entered(body: Node2D) -> void:
+	if _pierces_one_way and _is_one_way(body):
+		return
 	impact()
+
+
+## Plataforma fina: algum CollisionShape2D filho dela é one-way.
+func _is_one_way(body: Node) -> bool:
+	for child in body.get_children():
+		var shape: CollisionShape2D = child as CollisionShape2D
+		if shape != null and shape.one_way_collision:
+			return true
+	return false
 	
 var _impacted: bool = false
 

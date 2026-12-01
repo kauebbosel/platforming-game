@@ -37,7 +37,8 @@ func physics_update(delta: float) -> void:
 	match enemy.attack.state:
 		AttackComponent.State.ACTIVE:
 			enemy.sprite.modulate = Color.WHITE
-			enemy.velocity.x = 0.0 if _hit_wall else _dir * enemy.data.charge_speed
+			# Para na parede ou na borda (não se joga no vazio).
+			enemy.velocity.x = 0.0 if (_hit_wall or not enemy.has_ground_ahead(_dir)) else _dir * enemy.data.charge_speed
 		AttackComponent.State.RECOVERY:
 			enemy.sprite.modulate = RECOVERY_COLOR
 			enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, enemy.data.friction * delta)
@@ -55,3 +56,4 @@ func physics_update(delta: float) -> void:
 	if not enemy.attack.is_attacking():
 		enemy.attack_cooldown_left = enemy.data.attack_cooldown
 		state_machine.transition_to("chase")
+

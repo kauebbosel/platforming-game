@@ -5,3 +5,5 @@
 [resource]
 script = ExtResource("1_eu5jc")
 damage = 8
+pierces_one_way = true
+

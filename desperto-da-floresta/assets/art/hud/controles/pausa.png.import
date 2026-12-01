@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0hgk1effho6a"
-path="res://.godot/imported/mushroom_creature.png-8355b0400b3d25ea001c50a7f838372c.ctex"
+uid="uid://bgmd1opcvoxe6"
+path="res://.godot/imported/pausa.png-9fb7842b5b46349c322966705794fb93.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/enemies/mapinguari/mushroom_creature.png"
-dest_files=["res://.godot/imported/mushroom_creature.png-8355b0400b3d25ea001c50a7f838372c.ctex"]
+source_file="res://assets/art/hud/controles/pausa.png"
+dest_files=["res://.godot/imported/pausa.png-9fb7842b5b46349c322966705794fb93.ctex"]
 
 [params]
 
