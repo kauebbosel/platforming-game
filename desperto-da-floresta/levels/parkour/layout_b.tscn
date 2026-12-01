@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://levels/parkour/parkour_layout.gd" id="1_layout"]
 [ext_resource type="Script" path="res://entities/hazards/vine.gd" id="3_vine"]
 [ext_resource type="Script" path="res://entities/hazards/spikes.gd" id="4_spikes"]
+[ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
 
 [sub_resource type="RectangleShape2D" id="shape_1"]
 size = Vector2(180, 40)
@@ -36,116 +38,115 @@ script = ExtResource("1_layout")
 bounds = Rect2(0, 0, 960, 640)
 layout_name = "Torre"
 
-[node name="Background" type="ColorRect" parent="."]
-z_index = -10
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 980.0
-offset_bottom = 660.0
-color = Color(0.07, 0.14, 0.11, 1)
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Image" type="TextureRect" parent="Background"]
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("bg_forest")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Ground_1" type="StaticBody2D" parent="."]
 position = Vector2(90.0, 620.0)
 
+[node name="Tiles" type="Node2D" parent="Ground_1"]
+script = ExtResource("tb_script")
+style = 1
+width = 180
+surface_y = -20
+depth = 48
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground_1"]
 shape = SubResource("shape_1")
 
-[node name="Visual" type="Polygon2D" parent="Ground_1"]
-color = Color(0.25, 0.2, 0.15, 1)
-polygon = PackedVector2Array(-90.0, -20.0, 90.0, -20.0, 90.0, 20.0, -90.0, 20.0)
-
-[node name="Top" type="Polygon2D" parent="Ground_1"]
-color = Color(0.3, 0.5, 0.2, 1)
-polygon = PackedVector2Array(-90.0, -20.0, 90.0, -20.0, 90.0, -17.0, -90.0, -17.0)
-
 [node name="Plat_2" type="StaticBody2D" parent="."]
 position = Vector2(120.0, 364.0)
+
+[node name="Tiles" type="Node2D" parent="Plat_2"]
+script = ExtResource("tb_script")
+style = 1
+width = 160
+surface_y = -4
+depth = 32
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_2"]
 shape = SubResource("shape_2")
 one_way_collision = true
 
-[node name="Visual" type="Polygon2D" parent="Plat_2"]
-color = Color(0.38, 0.3, 0.2, 1)
-polygon = PackedVector2Array(-80.0, -4.0, 80.0, -4.0, 80.0, 4.0, -80.0, 4.0)
-
-[node name="Top" type="Polygon2D" parent="Plat_2"]
-color = Color(0.3, 0.5, 0.2, 1)
-polygon = PackedVector2Array(-80.0, -4.0, 80.0, -4.0, 80.0, -1.0, -80.0, -1.0)
-
 [node name="Plat_3" type="StaticBody2D" parent="."]
 position = Vector2(270.0, 364.0)
+
+[node name="Tiles" type="Node2D" parent="Plat_3"]
+script = ExtResource("tb_script")
+style = 1
+width = 60
+surface_y = -4
+depth = 32
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_3"]
 shape = SubResource("shape_3")
 one_way_collision = true
 
-[node name="Visual" type="Polygon2D" parent="Plat_3"]
-color = Color(0.38, 0.3, 0.2, 1)
-polygon = PackedVector2Array(-30.0, -4.0, 30.0, -4.0, 30.0, 4.0, -30.0, 4.0)
-
-[node name="Top" type="Polygon2D" parent="Plat_3"]
-color = Color(0.3, 0.5, 0.2, 1)
-polygon = PackedVector2Array(-30.0, -4.0, 30.0, -4.0, 30.0, -1.0, -30.0, -1.0)
-
 [node name="Plat_4" type="StaticBody2D" parent="."]
 position = Vector2(370.0, 328.0)
+
+[node name="Tiles" type="Node2D" parent="Plat_4"]
+script = ExtResource("tb_script")
+style = 1
+width = 60
+surface_y = -4
+depth = 32
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_4"]
 shape = SubResource("shape_4")
 one_way_collision = true
 
-[node name="Visual" type="Polygon2D" parent="Plat_4"]
-color = Color(0.38, 0.3, 0.2, 1)
-polygon = PackedVector2Array(-30.0, -4.0, 30.0, -4.0, 30.0, 4.0, -30.0, 4.0)
-
-[node name="Top" type="Polygon2D" parent="Plat_4"]
-color = Color(0.3, 0.5, 0.2, 1)
-polygon = PackedVector2Array(-30.0, -4.0, 30.0, -4.0, 30.0, -1.0, -30.0, -1.0)
-
 [node name="Plat_5" type="StaticBody2D" parent="."]
 position = Vector2(470.0, 292.0)
+
+[node name="Tiles" type="Node2D" parent="Plat_5"]
+script = ExtResource("tb_script")
+style = 1
+width = 60
+surface_y = -4
+depth = 32
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_5"]
 shape = SubResource("shape_5")
 one_way_collision = true
 
-[node name="Visual" type="Polygon2D" parent="Plat_5"]
-color = Color(0.38, 0.3, 0.2, 1)
-polygon = PackedVector2Array(-30.0, -4.0, 30.0, -4.0, 30.0, 4.0, -30.0, 4.0)
-
-[node name="Top" type="Polygon2D" parent="Plat_5"]
-color = Color(0.3, 0.5, 0.2, 1)
-polygon = PackedVector2Array(-30.0, -4.0, 30.0, -4.0, 30.0, -1.0, -30.0, -1.0)
-
 [node name="Plat_6" type="StaticBody2D" parent="."]
 position = Vector2(630.0, 292.0)
+
+[node name="Tiles" type="Node2D" parent="Plat_6"]
+script = ExtResource("tb_script")
+style = 1
+width = 180
+surface_y = -4
+depth = 32
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_6"]
 shape = SubResource("shape_6")
 one_way_collision = true
 
-[node name="Visual" type="Polygon2D" parent="Plat_6"]
-color = Color(0.38, 0.3, 0.2, 1)
-polygon = PackedVector2Array(-90.0, -4.0, 90.0, -4.0, 90.0, 4.0, -90.0, 4.0)
-
-[node name="Top" type="Polygon2D" parent="Plat_6"]
-color = Color(0.3, 0.5, 0.2, 1)
-polygon = PackedVector2Array(-90.0, -4.0, 90.0, -4.0, 90.0, -1.0, -90.0, -1.0)
-
 [node name="Ground_7" type="StaticBody2D" parent="."]
 position = Vector2(810.0, 620.0)
 
+[node name="Tiles" type="Node2D" parent="Ground_7"]
+script = ExtResource("tb_script")
+style = 1
+width = 300
+surface_y = -20
+depth = 48
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground_7"]
 shape = SubResource("shape_7")
-
-[node name="Visual" type="Polygon2D" parent="Ground_7"]
-color = Color(0.25, 0.2, 0.15, 1)
-polygon = PackedVector2Array(-150.0, -20.0, 150.0, -20.0, 150.0, 20.0, -150.0, 20.0)
-
-[node name="Top" type="Polygon2D" parent="Ground_7"]
-color = Color(0.3, 0.5, 0.2, 1)
-polygon = PackedVector2Array(-150.0, -20.0, 150.0, -20.0, 150.0, -17.0, -150.0, -17.0)
 
 [node name="WallL_8" type="StaticBody2D" parent="."]
 position = Vector2(-10.0, 320.0)
@@ -198,3 +199,4 @@ position = Vector2(840, 600)
 
 [node name="ExitSpot" type="Marker2D" parent="."]
 position = Vector2(937, 600)
+

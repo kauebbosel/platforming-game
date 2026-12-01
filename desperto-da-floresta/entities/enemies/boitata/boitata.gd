@@ -55,6 +55,36 @@ signal died
 @export var ember_warning: float = 1.0
 @export var wave_gap: float = 1.1
 
+@export_group("Chão em chamas")
+## As brasas que tocam o chão deixam fogo por um tempo. Tempo e largura crescem conforme a vida do
+## chefe cai (de *_start com a vida cheia até *_end com a vida no fim): a arena aperta sem precisar
+## de uma segunda fase.
+@export var burn_time_start: float = 2.0
+@export var burn_time_end: float = 4.5
+@export var burn_width_start: float = 22.0
+@export var burn_width_end: float = 38.0
+@export var damage_queimadura: int = 8
+
+@export_group("Plataformas em chamas")
+## Nomes (filhos da sala, o pai do chefe) das plataformas que podem pegar fogo.
+@export var burnable_platforms: Array[StringName] = [&"PlatformLeft", &"PlatformRight"]
+## Frações da vida (1.0 = cheia) em que, no próximo Incêndio da copa, a plataforma MAIS PRÓXIMA do
+## Valtair pega fogo: pisca (aviso), some por um tempo e volta. Uma por vez.
+@export var platform_burn_at: Array[float] = [0.66, 0.33]
+@export var platform_burn_warning: float = 1.4
+@export var platform_burn_down_time: float = 6.0
+
+@export_group("Arte")
+## Usa os sprites de assets/art/boitata/ no lugar das formas provisórias. Se algum arquivo faltar,
+## volta sozinho para as formas.
+@export var use_art: bool = true
+## Escala dos sprites (cabeça, corpo e cauda). A arte é grande: 0.6 deixa a cabeça com ~50 px.
+@export var art_scale: float = 0.6
+## Com arte o corpo tem poucos segmentos grandes (cada um é uma "pedra" de ~42 px). Sem arte,
+## valem `segment_count` e `segment_spacing` de cima.
+@export var art_segment_count: int = 5
+@export var art_segment_spacing: float = 30.0
+
 @export_group("Arena")
 @export var arena_width: float = 640.0
 @export var floor_y: float = 310.0
@@ -63,6 +93,11 @@ signal died
 enum State { PARKED, INTRO, ROAM, SOPRO_GO, SOPRO_WIND, SOPRO_FIRE, SOPRO_REST, INVEST_GO, INVEST_WIND, INVEST_DASH, INVEST_REST, FIRE_GO, FIRE_RAIN, DEAD }
 
 const BEAM_HEIGHT: float = 28.0
+const ART_DIR: String = "res://assets/art/boitata/"
+## Tamanho do PNG do jato de fogo e metade da largura da cauda (para encaixar na ponta do corpo).
+const JET_WIDTH: float = 206.0
+const JET_HEIGHT: float = 42.0
+const TAIL_ANCHOR: float = 61.0
 const COLOR_HEAD: Color = Color(0.98, 0.5, 0.1)
 const COLOR_TAIL: Color = Color(0.42, 0.08, 0.05)
 const COLOR_HOT: Color = Color(1.0, 0.95, 0.5)
@@ -82,6 +117,14 @@ var _glow: float = 0.0
 
 var _head: Node2D
 var _head_polys: Array[Polygon2D] = []
+var _art: Dictionary = {}
+var _use_art: bool = false
+var _head_sprite: Sprite2D
+var _head_pose: int = -1
+var _segment_sprites: Array[Sprite2D] = []
+var _tail: Node2D
+var _tail_sprite: Sprite2D
+var _beam_sprite: Sprite2D
 var _head_hurtbox: Hurtbox
 var _head_hitbox: Hitbox
 var _segments: Array[Node2D] = []
@@ -107,6 +150,7 @@ var _waves: Array = []
 var _wave_index: int = 0
 var _wave_clock: float = 0.0
 var _marked_waves: Array[bool] = []
+var _burn_stage: int = 0
 var _tween_dead: Tween
 
 
@@ -117,6 +161,7 @@ func _ready() -> void:
 	health.max_health = max_health
 	add_child(health)
 	health.died.connect(_on_died)
+	_use_art = use_art and _load_art()
 	_build()
 
 
@@ -210,6 +255,8 @@ func _physics_process(delta: float) -> void:
 			pass
 	_tick_contact(delta)
 	_place_segments()
+	_place_tail()
+	_update_art()
 
 
 func _process(_delta: float) -> void:
@@ -321,12 +368,19 @@ func _fire_beam(on: bool) -> void:
 		_beam.global_position = Vector2((_beam_from + _beam_to) / 2.0, _beam_y())
 		(_beam_shape.shape as RectangleShape2D).size = Vector2(length, BEAM_HEIGHT)
 		_beam_visual.polygon = _rect_points(length, BEAM_HEIGHT)
-		_beam_visual.visible = true
+		_beam_visual.visible = _beam_sprite == null
+		if _beam_sprite != null:
+			# O jato nasce grosso (na boca) e afina para o outro lado; espelha conforme a direção.
+			_beam_sprite.scale = Vector2(length / JET_WIDTH, BEAM_HEIGHT * 1.2 / JET_HEIGHT)
+			_beam_sprite.flip_h = _beam_to < _beam_from
+			_beam_sprite.visible = true
 		_beam.damage = damage_sopro
 		_beam.activate()
 	else:
 		_beam.deactivate()
 		_beam_visual.visible = false
+		if _beam_sprite != null:
+			_beam_sprite.visible = false
 
 
 # --------------------------------------------------------------------------- investida
@@ -385,6 +439,7 @@ func _invest_dash(delta: float) -> void:
 # --------------------------------------------------------------------------- incêndio
 
 func _prepare_waves() -> void:
+	_maybe_burn_platform()
 	_waves.clear()
 	_marked_waves.clear()
 	for w in incendio_waves:
@@ -424,7 +479,7 @@ func _fire_rain(delta: float) -> void:
 				_add_marker(_column_x(column))
 	if _wave_index < _waves.size() and _wave_clock >= float(_wave_index) * wave_gap:
 		for column in _waves[_wave_index]:
-			BoitataEmber.spawn(get_parent(), _column_x(column), -20.0, floor_y, ember_fall_speed, damage_brasas, self)
+			BoitataEmber.spawn(get_parent(), _column_x(column), -20.0, floor_y, ember_fall_speed, damage_brasas, self, _burn_time(), _burn_width(), damage_queimadura)
 		_clear_markers()
 		_wave_index += 1
 	var landing: float = (floor_y + 20.0) / ember_fall_speed
@@ -440,6 +495,67 @@ func _add_marker(x: float) -> void:
 	add_child(marker)
 	marker.global_position = Vector2(x, floor_y - 3.0)
 	_markers.append(marker)
+
+
+## 0.0 com a vida cheia, 1.0 com a vida no fim.
+func _damage_progress() -> float:
+	if health == null or health.max_health <= 0:
+		return 0.0
+	return clampf(1.0 - float(health.health) / float(health.max_health), 0.0, 1.0)
+
+
+func _burn_time() -> float:
+	return lerpf(burn_time_start, burn_time_end, _damage_progress())
+
+
+func _burn_width() -> float:
+	return lerpf(burn_width_start, burn_width_end, _damage_progress())
+
+
+## Quando a vida cruza uma das frações, a plataforma mais perto do Valtair pega fogo. Roda no
+## começo do Incêndio da copa, então o aviso da plataforma coincide com o das brasas.
+func _maybe_burn_platform() -> void:
+	if _burn_stage >= platform_burn_at.size() or _any_platform_burning():
+		return
+	if 1.0 - _damage_progress() > platform_burn_at[_burn_stage]:
+		return
+	var platform: StaticBody2D = _nearest_platform()
+	if platform == null:
+		return
+	_burn_stage += 1
+	PlatformBurn.ignite(platform, platform_burn_warning, platform_burn_down_time)
+
+
+func _platform_nodes() -> Array[StaticBody2D]:
+	var out: Array[StaticBody2D] = []
+	var room: Node = get_parent()
+	if room == null:
+		return out
+	for platform_name in burnable_platforms:
+		var platform: StaticBody2D = room.get_node_or_null(NodePath(platform_name)) as StaticBody2D
+		if platform != null:
+			out.append(platform)
+	return out
+
+
+func _any_platform_burning() -> bool:
+	for platform in _platform_nodes():
+		if PlatformBurn.is_burning(platform):
+			return true
+	return false
+
+
+func _nearest_platform() -> StaticBody2D:
+	var player: Node2D = _player()
+	var target_x: float = player.global_position.x if player != null else arena_width / 2.0
+	var best: StaticBody2D = null
+	var best_distance: float = INF
+	for platform in _platform_nodes():
+		var distance: float = absf(platform.global_position.x - target_x)
+		if distance < best_distance:
+			best = platform
+			best_distance = distance
+	return best
 
 
 func _clear_markers() -> void:
@@ -509,6 +625,12 @@ func _set_glow(amount: float) -> void:
 	for i in _segment_polys.size():
 		var t: float = float(i) / maxf(1.0, float(_segment_polys.size() - 1))
 		_segment_polys[i].color = COLOR_HEAD.lerp(COLOR_TAIL, t).lerp(COLOR_HOT, _glow * (1.0 - t * 0.5))
+	# Com arte: o brilho vira um tom quente por cima do sprite.
+	var warm: Color = Color.WHITE.lerp(Color(1.0, 0.8, 0.55), _glow)
+	if _head_sprite != null:
+		_head_sprite.self_modulate = warm
+	for rock in _segment_sprites:
+		rock.self_modulate = warm
 
 
 func _record_trail() -> void:
@@ -522,13 +644,14 @@ func _record_trail() -> void:
 func _place_segments() -> void:
 	if _segments.is_empty():
 		return
+	var spacing: float = art_segment_spacing if _use_art else segment_spacing
 	var placed: int = 0
 	var accumulated: float = 0.0
 	var previous: Vector2 = _head.global_position
 	for point in _trail:
 		var step: float = previous.distance_to(point)
-		while placed < _segments.size() and accumulated + step >= segment_spacing * float(placed + 1):
-			var t: float = (segment_spacing * float(placed + 1) - accumulated) / maxf(step, 0.001)
+		while placed < _segments.size() and accumulated + step >= spacing * float(placed + 1):
+			var t: float = (spacing * float(placed + 1) - accumulated) / maxf(step, 0.001)
 			_segments[placed].global_position = previous.lerp(point, t)
 			placed += 1
 		accumulated += step
@@ -549,6 +672,7 @@ func _on_died() -> void:
 
 func _enter_dead() -> void:
 	_stop_attack_effects()
+	get_tree().call_group(&"fire_zones", &"extinguish")
 	_head_hitbox.deactivate()
 	_head_hurtbox.set_deferred("monitorable", false)
 	_tele_line.visible = false
@@ -565,6 +689,8 @@ func _enter_dead() -> void:
 	get_tree().create_timer(0.07 * float(_segments.size() + 2)).timeout.connect(func() -> void:
 		if is_instance_valid(self):
 			_head.visible = false
+			if _tail != null:
+				_tail.visible = false
 	)
 	get_tree().create_timer(0.07 * float(_segments.size() + 6)).timeout.connect(func() -> void:
 		if is_instance_valid(self):
@@ -602,42 +728,59 @@ func _make_hitbox(radius: float, damage: int) -> Hitbox:
 
 func _build() -> void:
 	# --- corpo (atrás da cabeça)
-	for i in segment_count:
-		var t: float = float(i) / maxf(1.0, float(segment_count - 1))
+	var count: int = art_segment_count if _use_art else segment_count
+	for i in count:
+		var t: float = float(i) / maxf(1.0, float(count - 1))
 		var segment: Node2D = Node2D.new()
 		segment.z_index = 4 - i
-		var poly: Polygon2D = Polygon2D.new()
-		poly.polygon = _circle_points(lerpf(12.0, 5.0, t))
-		poly.color = COLOR_HEAD.lerp(COLOR_TAIL, t)
-		segment.add_child(poly)
-		var hitbox: Hitbox = _make_hitbox(lerpf(10.0, 4.0, t), int(damage_investida * 0.8))
+		var hitbox: Hitbox = _make_hitbox(lerpf(16.0, 8.0, t) if _use_art else lerpf(10.0, 4.0, t), int(damage_investida * 0.8))
+		if _use_art:
+			var rock: Sprite2D = Sprite2D.new()
+			rock.texture = _art["segment"]
+			rock.hframes = 4
+			rock.scale = Vector2.ONE * art_scale * lerpf(1.0, 0.7, t)  # o corpo afina até a cauda
+			segment.add_child(rock)
+			_segment_sprites.append(rock)
+		else:
+			var poly: Polygon2D = Polygon2D.new()
+			poly.polygon = _circle_points(lerpf(12.0, 5.0, t))
+			poly.color = COLOR_HEAD.lerp(COLOR_TAIL, t)
+			segment.add_child(poly)
+			_segment_polys.append(poly)
 		segment.add_child(hitbox)
 		add_child(segment)
 		_segments.append(segment)
-		_segment_polys.append(poly)
 		_segment_hitboxes.append(hitbox)
+	if _use_art:
+		_build_tail(count)
 
 	# --- cabeça
 	_head = Node2D.new()
 	_head.z_index = 6
 	add_child(_head)
-	var skull: Polygon2D = Polygon2D.new()
-	skull.color = COLOR_HEAD
-	skull.polygon = PackedVector2Array([Vector2(-16, -11), Vector2(8, -13), Vector2(22, -4), Vector2(22, 7), Vector2(8, 12), Vector2(-16, 11)])
-	_head.add_child(skull)
-	_head_polys.append(skull)
-	var crest: Polygon2D = Polygon2D.new()
-	crest.color = Color(1.0, 0.85, 0.3)
-	crest.polygon = PackedVector2Array([Vector2(-12, -11), Vector2(-4, -22), Vector2(2, -12), Vector2(8, -20), Vector2(10, -12)])
-	_head.add_child(crest)
-	var eye: Polygon2D = Polygon2D.new()
-	eye.color = Color(1.0, 1.0, 0.7)
-	eye.polygon = PackedVector2Array([Vector2(6, -6), Vector2(14, -6), Vector2(14, -1), Vector2(6, -1)])
-	_head.add_child(eye)
-	var pupil: Polygon2D = Polygon2D.new()
-	pupil.color = Color(0.15, 0.02, 0.02)
-	pupil.polygon = PackedVector2Array([Vector2(11, -5), Vector2(14, -5), Vector2(14, -2), Vector2(11, -2)])
-	_head.add_child(pupil)
+	if _use_art:
+		_head_sprite = Sprite2D.new()
+		_head_sprite.texture = _art["head_closed"]
+		_head_sprite.scale = Vector2.ONE * art_scale
+		_head.add_child(_head_sprite)
+	else:
+		var skull: Polygon2D = Polygon2D.new()
+		skull.color = COLOR_HEAD
+		skull.polygon = PackedVector2Array([Vector2(-16, -11), Vector2(8, -13), Vector2(22, -4), Vector2(22, 7), Vector2(8, 12), Vector2(-16, 11)])
+		_head.add_child(skull)
+		_head_polys.append(skull)
+		var crest: Polygon2D = Polygon2D.new()
+		crest.color = Color(1.0, 0.85, 0.3)
+		crest.polygon = PackedVector2Array([Vector2(-12, -11), Vector2(-4, -22), Vector2(2, -12), Vector2(8, -20), Vector2(10, -12)])
+		_head.add_child(crest)
+		var eye: Polygon2D = Polygon2D.new()
+		eye.color = Color(1.0, 1.0, 0.7)
+		eye.polygon = PackedVector2Array([Vector2(6, -6), Vector2(14, -6), Vector2(14, -1), Vector2(6, -1)])
+		_head.add_child(eye)
+		var pupil: Polygon2D = Polygon2D.new()
+		pupil.color = Color(0.15, 0.02, 0.02)
+		pupil.polygon = PackedVector2Array([Vector2(11, -5), Vector2(14, -5), Vector2(14, -2), Vector2(11, -2)])
+		_head.add_child(pupil)
 
 	# --- Hurtbox: só a cabeça recebe dano
 	_head_hurtbox = Hurtbox.new()
@@ -645,14 +788,14 @@ func _build() -> void:
 	_head_hurtbox.health = health
 	var hurt_shape: CollisionShape2D = CollisionShape2D.new()
 	var hurt_circle: CircleShape2D = CircleShape2D.new()
-	hurt_circle.radius = 16.0
+	hurt_circle.radius = 22.0 if _use_art else 16.0
 	hurt_shape.shape = hurt_circle
 	_head_hurtbox.add_child(hurt_shape)
 	_head.add_child(_head_hurtbox)
 	_head_hurtbox.hit_received.connect(_on_head_hit)
 
 	# --- contato da cabeça
-	_head_hitbox = _make_hitbox(14.0, damage_contato)
+	_head_hitbox = _make_hitbox(18.0 if _use_art else 14.0, damage_contato)
 	_head.add_child(_head_hitbox)
 
 	# --- rajada e aviso
@@ -672,6 +815,12 @@ func _build() -> void:
 	_beam_visual.z_index = 12
 	_beam_visual.visible = false
 	_beam.add_child(_beam_visual)
+	if _use_art:
+		_beam_sprite = Sprite2D.new()
+		_beam_sprite.texture = _art["jet"]
+		_beam_sprite.z_index = 12
+		_beam_sprite.visible = false
+		_beam.add_child(_beam_sprite)
 
 	_tele_line = Polygon2D.new()
 	_tele_line.color = Color(1.0, 0.25, 0.1, 0.35)
@@ -682,10 +831,81 @@ func _build() -> void:
 
 func _on_head_hit(_damage: int, _source: Node, _knockback: Vector2) -> void:
 	# Piscada branca curta ao ser atingida (o chefe não é interrompido).
-	if state == State.DEAD or _head_polys.is_empty():
+	if state == State.DEAD or (_head_polys.is_empty() and _head_sprite == null):
 		return
 	_head.modulate = Color(1.0, 0.6, 0.6)
 	get_tree().create_timer(0.08).timeout.connect(func() -> void:
 		if is_instance_valid(_head):
 			_head.modulate = Color.WHITE
 	)
+
+
+# --------------------------------------------------------------------------- arte
+
+## Carrega os sprites. Se qualquer arquivo faltar, devolve false e o chefe usa as formas.
+func _load_art() -> bool:
+	var files: Dictionary = {
+		"head_closed": "cabeca_fechada.png",
+		"head_prep": "cabeca_preparacao.png",
+		"head_open": "cabeca_boca_aberta.png",
+		"segment": "segmento_4f.png",
+		"tail": "cauda.png",
+		"jet": "jato_de_fogo.png",
+	}
+	for key in files:
+		var path: String = ART_DIR + String(files[key])
+		if not ResourceLoader.exists(path):
+			push_warning("Boitata: arte não encontrada (%s). Usando as formas provisórias." % path)
+			return false
+		_art[key] = load(path)
+	return true
+
+
+## A cauda é um sprite longo preso ao último segmento: a ponta (a chama) aponta para longe do corpo.
+func _build_tail(count: int) -> void:
+	_tail = Node2D.new()
+	_tail.z_index = 4 - count
+	_tail.scale = Vector2.ONE * art_scale
+	_tail_sprite = Sprite2D.new()
+	_tail_sprite.texture = _art["tail"]
+	_tail_sprite.offset = Vector2(-TAIL_ANCHOR, 0.0)
+	_tail.add_child(_tail_sprite)
+	add_child(_tail)
+
+
+func _place_tail() -> void:
+	if _tail == null or _segments.is_empty():
+		return
+	var last: Vector2 = _segments[_segments.size() - 1].global_position
+	var before: Vector2 = _segments[_segments.size() - 2].global_position if _segments.size() > 1 else _head.global_position
+	_tail.global_position = last
+	var away: Vector2 = last - before
+	if away.length() < 0.5:
+		return
+	# A arte tem a ponta para a esquerda: gira (e espelha, para não ficar de cabeça para baixo).
+	if away.x < 0.0:
+		_tail_sprite.flip_h = false
+		_tail_sprite.offset.x = -TAIL_ANCHOR
+		_tail.rotation = away.angle() + PI
+	else:
+		_tail_sprite.flip_h = true
+		_tail_sprite.offset.x = TAIL_ANCHOR
+		_tail.rotation = away.angle()
+
+
+## Pose da cabeça pelo estado (fechada / preparando / boca aberta) e rolagem das rachaduras do corpo.
+func _update_art() -> void:
+	if _head_sprite == null:
+		return
+	var pose: int = 0
+	match state:
+		State.SOPRO_WIND, State.INVEST_WIND, State.FIRE_RAIN:
+			pose = 1
+		State.SOPRO_FIRE, State.INVEST_DASH:
+			pose = 2
+	if pose != _head_pose:
+		_head_pose = pose
+		_head_sprite.texture = _art[["head_closed", "head_prep", "head_open"][pose]]
+	var tick: int = int(Time.get_ticks_msec() / 140.0)
+	for i in _segment_sprites.size():
+		_segment_sprites[i].frame = (tick + i) % 4

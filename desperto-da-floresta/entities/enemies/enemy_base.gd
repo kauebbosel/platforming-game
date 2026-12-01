@@ -12,6 +12,11 @@ extends CharacterBody2D
 const LEAF_SCENE: PackedScene = preload("res://entities/pickups/leaf_pickup.tscn")
 ## Mostra o número de dano sobre o inimigo atingido (laranja com "!" = golpe potencializado).
 const SHOW_DAMAGE_NUMBERS: bool = true
+## Quanto o corpo é deslocado à frente (px) e até que profundidade (px) o chão conta como "chão à frente".
+const EDGE_PROBE: float = 8.0
+const EDGE_DROP: float = 10.0
+## Alertado: persegue o Valtair de qualquer distância (a CombatRoom alerta todos 2 s depois da entrada).
+var alerted: bool = false
 
 @export var data: EnemyData
 ## Marque se a arte original olha para a direita (desmarque se olhar para a esquerda).
@@ -51,6 +56,16 @@ func _physics_process(delta: float) -> void:
 		attack_cooldown_left -= delta
 
 
+## Inimigos de chão não andam no vazio: Chase e Charge usam isto para parar na borda de
+## plataformas e fossos em vez de cair. Testa se haveria chão logo à frente (o corpo
+## deslocado EDGE_PROBE px). Voadores e quem está no ar não são afetados (sempre true).
+func has_ground_ahead(direction: float) -> bool:
+	if data.flying or is_zero_approx(direction) or not is_on_floor():
+		return true
+	var shifted: Transform2D = global_transform.translated(Vector2(signf(direction) * EDGE_PROBE, 0.0))
+	return test_move(shifted, Vector2(0.0, EDGE_DROP))
+
+
 func apply_gravity(delta: float) -> void:
 	# Voador vivo flutua; morto, cai como qualquer corpo.
 	if data.flying and not is_dead():
@@ -80,7 +95,12 @@ func is_target_alive() -> bool:
 func can_see_target() -> bool:
 	if not is_target_alive():
 		return false
-	return global_position.distance_to(get_target().global_position) <= data.detect_range
+	return alerted or global_position.distance_to(get_target().global_position) <= data.detect_range
+
+
+## Passa a perseguir o Valtair mesmo fora do raio de detecção (ver CombatRoom.aggro_delay).
+func alert() -> void:
+	alerted = true
 
 
 func set_facing(dir: int) -> void:

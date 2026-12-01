@@ -30,12 +30,37 @@ signal cleared
 @export var elite_rarities: Array[RelicData.Rarity] = [RelicData.Rarity.UNCOMMON, RelicData.Rarity.RARE]
 ## Quanto tempo o aviso do elite fica na tela ao entrar (s).
 @export var elite_banner_time: float = 4.0
+## Ambiente da sala (ver RoomModifier). Dentro de uma run quem decide é o mapa
+## (RunState.room_modifier); fora dela (sala aberta com F6) vale este valor.
+@export var modifier: RoomModifier.Id = RoomModifier.Id.NONE
+## Limites da arena em coordenadas do mundo (o ambiente se posiciona por eles).
+@export var arena_left: float = 0.0
+@export var arena_right: float = 640.0
+@export var floor_y: float = 310.0
+## Quanto tempo o aviso do ambiente fica na tela ao entrar (s).
+@export var env_banner_time: float = 3.0
+## O mapa pode sortear um ambiente aleatório (RoomModifier) para esta sala? Falso nas salas
+## com hazards desenhados à mão. Um `modifier` definido na própria cena vale sempre.
+@export var allow_modifier: bool = true
+## Levas (EnemySpawn.wave): a leva seguinte vem quando os vivos (contando quem ainda vai
+## nascer) caem a este número ou menos.
+@export var wave_trigger_alive: int = 0
+## Aviso no chão antes de um inimigo de leva/atraso nascer (s).
+@export var spawn_warning: float = 0.6
+## Depois destes segundos na sala TODOS os inimigos passam a perseguir o Valtair, mesmo fora do
+## raio de detecção (ninguém fica esquecido num canto). Quem nasce depois (levas) já nasce
+## alertado. 0 = desligado (vale só o raio de detecção de cada um).
+@export var aggro_delay: float = 2.0
 
 @onready var _spawns: Node = $Spawns
 @onready var _exit: Area2D = $ExitDoor
 @onready var _message: Label = $Overlay/Message
 
 var _alive: int = 0
+## Pontos de nascimento que esperam leva ou atraso, e quantos já estão agendados.
+var _pending: Array[EnemySpawn] = []
+var _scheduled: int = 0
+var _alerted: bool = false
 var _is_cleared: bool = false
 var _player_at_exit: bool = false
 var _exit_requested: bool = false
@@ -54,12 +79,48 @@ func _ready() -> void:
 	_message.visible = false
 
 	for marker in _spawns.get_children():
-		if marker is Marker2D:
+		if not marker is Marker2D:
+			continue
+		var spawn: EnemySpawn = marker as EnemySpawn
+		if spawn != null and (spawn.wave > 0 or spawn.delay > 0.0):
+			_pending.append(spawn)
+		else:
 			_spawn_at(marker as Marker2D)
-	if _alive == 0:
+	if _alive == 0 and _pending.is_empty():
 		_clear()
 	elif EnemyAffix.is_valid(RunState.elite_affix):
 		_make_elite(RunState.elite_affix, RunState.elite_slot)  # sala de Elite
+	if _alive > 0 or not _pending.is_empty():
+		_apply_environment()
+		if aggro_delay > 0.0:
+			get_tree().create_timer(aggro_delay).timeout.connect(_alert_all)
+
+
+## Alerta todos os inimigos vivos (e os que ainda vão nascer).
+func _alert_all() -> void:
+	_alerted = true
+	for enemy in _enemies:
+		if is_instance_valid(enemy) and not enemy.is_dead():
+			enemy.alert()
+
+
+func _physics_process(_delta: float) -> void:
+	if _pending.is_empty() or _is_cleared:
+		return
+	var next_wave: int = 1000000
+	for spawn in _pending:
+		if spawn.wave > 0:
+			next_wave = mini(next_wave, spawn.wave)
+	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+	for spawn in _pending.duplicate():
+		var release: bool = spawn.wave <= 0  # leva 0 só com atraso: agenda já
+		if not release and spawn.trigger_x >= 0.0 and player != null and player.global_position.x >= spawn.trigger_x:
+			release = true
+		if not release and spawn.wave == next_wave and _alive + _scheduled <= wave_trigger_alive:
+			release = true
+		if release:
+			_pending.erase(spawn)
+			_schedule(spawn)
 
 
 func alive_enemies() -> int:
@@ -88,12 +149,52 @@ func _spawn_enemy(scene: PackedScene, at: Vector2) -> void:
 	_enemies.append(enemy)
 	enemy.health.died.connect(_on_enemy_died)
 	_alive += 1
+	if _alerted:
+		enemy.alert()
 
 
 func _on_enemy_died() -> void:
 	_alive -= 1
-	if _alive <= 0:
+	_check_clear()
+
+
+## A sala só é limpa quando não há vivo, nem agendado, nem leva por vir.
+func _check_clear() -> void:
+	if not _is_cleared and _alive <= 0 and _scheduled <= 0 and _pending.is_empty():
 		_clear()
+
+
+## Atraso -> aviso no chão -> nascimento. As funções são ligadas por bind (e não por await)
+## para nada rodar depois que a sala sair da cena.
+func _schedule(spawn: EnemySpawn) -> void:
+	_scheduled += 1
+	get_tree().create_timer(maxf(spawn.delay, 0.0)).timeout.connect(_begin_spawn.bind(spawn))
+
+
+func _begin_spawn(spawn: EnemySpawn) -> void:
+	_telegraph(to_local(spawn.global_position))
+	get_tree().create_timer(spawn_warning).timeout.connect(_finish_spawn.bind(spawn))
+
+
+func _finish_spawn(spawn: EnemySpawn) -> void:
+	_scheduled -= 1
+	DeathPuff.spawn(self, spawn.global_position, 0.8)
+	_spawn_at(spawn)
+
+
+## Marca pulsante onde um inimigo vai nascer.
+func _telegraph(at: Vector2) -> void:
+	var mark: Polygon2D = Polygon2D.new()
+	mark.color = Color(1.0, 0.6, 0.2, 0.7)
+	mark.polygon = PackedVector2Array([Vector2(-10.0, -15.0), Vector2(10.0, -15.0), Vector2(10.0, 15.0), Vector2(-10.0, 15.0)])
+	mark.position = at
+	mark.z_index = 10
+	add_child(mark)
+	var tween: Tween = mark.create_tween()
+	tween.set_loops(maxi(1, int(spawn_warning / 0.2)))
+	tween.tween_property(mark, "modulate:a", 0.15, 0.1)
+	tween.tween_property(mark, "modulate:a", 1.0, 0.1)
+	get_tree().create_timer(spawn_warning).timeout.connect(mark.queue_free)
 
 
 func _clear() -> void:
@@ -122,6 +223,10 @@ func _clear() -> void:
 	elif offered == 1:
 		_message.text += "\nUma relíquia apareceu: [%s] sobre ela para pegar" % key
 	_message.visible = true
+	# Hazards de cena (espinhos) ficam inofensivos com a sala limpa.
+	for hazard in get_tree().get_nodes_in_group(&"hazards"):
+		if is_ancestor_of(hazard) and hazard.has_method("disarm"):
+			hazard.call("disarm")
 	cleared.emit()
 
 
@@ -168,6 +273,24 @@ func _show_elite_banner() -> void:
 	_message.text = "ELITE: %s %s\n%s" % [_elite_name, EnemyAffix.name_of(_elite_affix), EnemyAffix.description_of(_elite_affix)]
 	_message.visible = true
 	get_tree().create_timer(elite_banner_time).timeout.connect(_hide_elite_banner)
+
+
+## Ambiente da sala: espinhos, brasas... (ver RoomModifier). O aviso do elite tem prioridade.
+func _apply_environment() -> void:
+	var env_id: int = int(modifier)  # definido na própria cena: vale sempre
+	if env_id == RoomModifier.Id.NONE and allow_modifier and RunState.run_active:
+		env_id = RunState.room_modifier  # sorteado pelo mapa
+	if not RoomModifier.is_valid(env_id):
+		return
+	RoomModifier.apply(self, env_id, arena_left, arena_right, floor_y)
+	if _elite_affix < 0:
+		_show_env_banner(env_id)
+
+
+func _show_env_banner(env_id: int) -> void:
+	_message.text = "AMBIENTE: %s\n%s" % [RoomModifier.name_of(env_id), RoomModifier.description_of(env_id)]
+	_message.visible = true
+	get_tree().create_timer(env_banner_time).timeout.connect(_hide_elite_banner)  # some se a sala ainda não foi limpa
 
 
 func _hide_elite_banner() -> void:
