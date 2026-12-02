@@ -76,6 +76,15 @@ static func size_label() -> String:
 	return "%dx (%s)" % [scale, size_text]
 
 
+## No editor (Godot 4.4+) o jogo pode rodar "embutido" na aba Game: aí a janela não pode ser movida,
+## redimensionada nem ir para tela cheia (o log mostra "Embedded window can't be resized"). Fora do
+## editor, ou com a janela separada, funciona normalmente.
+static func windowing_supported() -> bool:
+	if OS.has_feature("web"):
+		return false
+	return not (Engine.has_method(&"is_embedded_in_editor") and bool(Engine.call(&"is_embedded_in_editor")))
+
+
 static func apply() -> void:
 	if OS.has_feature("web"):
 		return  # no navegador quem manda é a página
@@ -83,6 +92,8 @@ static func apply() -> void:
 	if tree != null:
 		tree.root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if integer_scale else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	if not windowing_supported():
+		return  # janela embutida no editor: nada de modo/tamanho (só escala da imagem e VSync)
 	if fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
