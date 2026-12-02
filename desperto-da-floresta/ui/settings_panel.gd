@@ -88,6 +88,9 @@ func _activate() -> void:
 
 ## Muda o valor da linha escolhida (delta = +1 / -1), aplica na hora e salva.
 func _change(delta: int) -> void:
+	# Modo e tamanho não funcionam com a janela embutida no editor (ver DisplaySettings).
+	if not DisplaySettings.windowing_supported() and ROWS[_selected]["id"] in [&"mode", &"size"]:
+		return
 	match ROWS[_selected]["id"]:
 		&"mode":
 			DisplaySettings.fullscreen = not DisplaySettings.fullscreen
@@ -107,6 +110,8 @@ func _change(delta: int) -> void:
 
 
 func _value_text(id: StringName) -> String:
+	if not DisplaySettings.windowing_supported() and id in [&"mode", &"size"]:
+		return "Indisponível aqui"
 	match id:
 		&"mode":
 			return "Tela cheia" if DisplaySettings.fullscreen else "Janela"
@@ -129,7 +134,7 @@ func _refresh() -> void:
 			continue
 		var text: String = _value_text(id)
 		# No modo tela cheia o tamanho da janela não vale (fica guardado para quando voltar).
-		var dimmed: bool = id == &"size" and DisplaySettings.fullscreen
+		var dimmed: bool = (id == &"size" and DisplaySettings.fullscreen) or (not DisplaySettings.windowing_supported() and id in [&"mode", &"size"])
 		_value_labels[i].text = "<  %s  >" % text if chosen else text
 		_value_labels[i].add_theme_color_override("font_color", Color(0.55, 0.5, 0.45) if dimmed else (Color(1.0, 0.9, 0.5) if chosen else Color(0.96, 0.84, 0.62)))
 
@@ -192,6 +197,12 @@ func _rebuild() -> void:
 	hint.position = Vector2(0, PANEL_RECT.end.y + 8.0)
 	hint.size = Vector2(BOARD.x, 12)
 	board.add_child(hint)
+	if not DisplaySettings.windowing_supported():
+		var note: Label = _label("O jogo está embutido no editor: tela cheia e tamanho da janela só funcionam numa janela separada (aba Game > desmarque \"Embed Game on Next Play\") ou no jogo exportado.", 7, Color(1.0, 0.78, 0.4), HORIZONTAL_ALIGNMENT_CENTER)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.position = Vector2(40, PANEL_RECT.end.y + 24.0)
+		note.size = Vector2(BOARD.x - 80.0, 30)
+		board.add_child(note)
 
 
 func _on_row_input(event: InputEvent, index: int) -> void:
