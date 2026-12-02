@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://components/camera/camera_rig.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_03.png" id="bg_img"]
 
 [sub_resource type="RectangleShape2D" id="floor_shape"]
 size = Vector2(640, 40)
@@ -34,7 +34,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("bg_forest")
+texture = ExtResource("bg_img")
 expand_mode = 1
 stretch_mode = 6
 
@@ -68,10 +68,10 @@ position = Vector2(170, 255)
 
 [node name="Tiles" type="Node2D" parent="PlatformLeft"]
 script = ExtResource("tb_script")
-style = 0
+style = 4
 width = 100
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformLeft"]
 shape = SubResource("platform_shape")
@@ -82,10 +82,10 @@ position = Vector2(470, 255)
 
 [node name="Tiles" type="Node2D" parent="PlatformRight"]
 script = ExtResource("tb_script")
-style = 0
+style = 4
 width = 100
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformRight"]
 shape = SubResource("platform_shape")
