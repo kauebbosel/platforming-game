@@ -152,6 +152,16 @@ func _on_body_exited(body: Node2D) -> void:
 		_near = false
 
 
+## Algum pedestal está mostrando nome e descrição agora? As salas escondem a mensagem do alto da
+## tela enquanto isso, para os dois textos não ficarem um em cima do outro.
+static func any_focused(tree: SceneTree) -> bool:
+	for node: Node in tree.get_nodes_in_group(&"relic_pedestals"):
+		var pedestal: RelicPedestal = node as RelicPedestal
+		if pedestal != null and pedestal._focused:
+			return true
+	return false
+
+
 ## Atualiza qual pedestal está em foco e mostra/esconde os textos de acordo.
 func _update_focus() -> void:
 	var focused: bool = _near and not _taken and _is_closest_to_player()
