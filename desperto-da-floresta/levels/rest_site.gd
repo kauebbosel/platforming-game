@@ -21,6 +21,9 @@ var _chosen: bool = false
 
 
 func _ready() -> void:
+	
+	MusicManager.play_music(preload("res://soundtrack/Fogueira.mp3"))
+
 	_menu.visible = false
 	_prompt.visible = false
 	_prompt.text = "[%s] Descansar" % InputHint.key_name(&"interact")

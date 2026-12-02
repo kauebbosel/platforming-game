@@ -76,6 +76,8 @@ var _timer_label: Label
 
 
 func _ready() -> void:
+	MusicManager.play_music(preload("res://soundtrack/Parkour.mp3"))
+
 	assert(not layouts.is_empty(), "ParkourRoom precisa de pelo menos um layout no Inspetor!")
 	var index: int = forced_layout if forced_layout >= 0 else randi() % layouts.size()
 	layout = layouts[index].instantiate() as ParkourLayout

@@ -28,7 +28,9 @@ func enter() -> void:
 	_time = enemy.data.slam_windup
 	enemy.velocity.x = 0.0
 	enemy.sprite.modulate = TELEGRAPH_COLOR
-
+	var sfx = enemy.get_node_or_null("PrepareSFX")
+	if sfx != null:
+		sfx.play()
 
 func exit() -> void:
 	if _slam != null:
@@ -85,9 +87,15 @@ func _launch() -> void:
 	enemy.sprite.modulate = Color.WHITE
 	_phase = Phase.AIR
 	_time = 0.0
+	var sfx = enemy.get_node_or_null("JumpSFX")
+	if sfx != null:
+		sfx.play()
 
 
 func _land() -> void:
 	enemy.velocity.x = 0.0
 	_phase = Phase.LAND
 	_slam.start()
+	var sfx = enemy.get_node_or_null("SlamSFX")
+	if sfx != null:
+		sfx.play(0.7)

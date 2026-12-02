@@ -20,6 +20,11 @@
 [ext_resource type="Script" uid="uid://b5edhm6nap1da" path="res://entities/enemies/states/hurt.gd" id="18_hurt"]
 [ext_resource type="Script" uid="uid://br84h82kilyjj" path="res://entities/enemies/states/dead.gd" id="19_dead"]
 [ext_resource type="Texture2D" uid="uid://cp3xpfnkusbr2" path="res://assets/art/random/curupira.png" id="20_tex"]
+[ext_resource type="AudioStream" uid="uid://bbqh6hp006ein" path="res://assets/sfx/galhos quebrando.mp3" id="22_f4ktc"]
+[ext_resource type="AudioStream" uid="uid://yy6ybaddfl1a" path="res://assets/sfx/dash.mp3" id="23_qlkmn"]
+[ext_resource type="AudioStream" uid="uid://wlyhxtvgj6x1" path="res://assets/sfx/pulo.mp3" id="24_ggsph"]
+[ext_resource type="AudioStream" uid="uid://dgk8fyi4jdpx6" path="res://assets/sfx/batida pesada.mp3" id="25_0enni"]
+[ext_resource type="AudioStream" uid="uid://gkrawhpfw8lq" path="res://assets/sfx/disparo projetil.mp3" id="26_k4rhn"]
 [ext_resource type="Script" uid="uid://dusu5fdswrmj7" path="res://components/sprite_animator.gd" id="99_anim"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
@@ -118,3 +123,29 @@ script = ExtResource("19_dead")
 [node name="SpriteAnimator" type="Node" parent="." unique_id=1839687008]
 script = ExtResource("99_anim")
 profile = "curupira"
+
+[node name="PrepareSFX" type="AudioStreamPlayer2D" parent="." unique_id=1917208063]
+stream = ExtResource("22_f4ktc")
+volume_db = -12.0
+pitch_scale = 0.9
+
+[node name="DashSFX" type="AudioStreamPlayer2D" parent="." unique_id=2088677557]
+stream = ExtResource("23_qlkmn")
+volume_db = -5.0
+pitch_scale = 0.85
+
+[node name="JumpSFX" type="AudioStreamPlayer2D" parent="." unique_id=997383906]
+stream = ExtResource("24_ggsph")
+volume_db = -10.0
+pitch_scale = 0.8
+
+[node name="SlamSFX" type="AudioStreamPlayer2D" parent="." unique_id=1008635747]
+stream = ExtResource("25_0enni")
+volume_db = -10.0
+pitch_scale = 0.9
+
+[node name="SeedSFX" type="AudioStreamPlayer2D" parent="." unique_id=1867845145]
+stream = ExtResource("26_k4rhn")
+volume_db = -10.0
+pitch_scale = 1.34
+max_polyphony = 5

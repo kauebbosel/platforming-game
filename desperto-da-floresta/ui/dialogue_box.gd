@@ -40,6 +40,7 @@ static func play(host: Node, lines: Array, skippable: bool = true) -> void:
 
 
 func _ready() -> void:
+	MusicManager.play_music(preload("res://soundtrack/Menu_principal.mp3"))
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
@@ -79,10 +80,21 @@ func _input(event: InputEvent) -> void:
 	if Time.get_ticks_msec() - _opened_ms < IGNORE_INPUT_MS:
 		return
 	if _skippable and event.is_action_pressed(&"pause"):
+		_play_click_sfx()
 		_close()
 	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
+		_play_click_sfx()
 		_advance()
 
+func _play_click_sfx() -> void:
+	var sfx = AudioStreamPlayer.new()
+	sfx.stream = preload("res://assets/sfx/menu.mp3")
+	sfx.volume_db = -5.0
+	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	get_tree().root.add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
 
 func _advance() -> void:
 	if _typing:

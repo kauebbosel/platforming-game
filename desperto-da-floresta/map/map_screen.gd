@@ -41,6 +41,7 @@ func _ready() -> void:
 	if map_theme == null:
 		map_theme = MapTheme.new()  # tema vazio: tudo vira bolinha colorida
 
+	MusicManager.play_music(preload("res://soundtrack/Menu_principal.mp3"))
 	_build_background()
 	_lines = Control.new()
 	_lines.name = "Lines"

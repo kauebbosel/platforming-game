@@ -1,6 +1,12 @@
 [gd_scene format=3 uid="uid://cgnymlqr0jodf"]
 
 [ext_resource type="Script" uid="uid://v34bfwide8jh" path="res://entities/enemies/boitata/boitata.gd" id="1_boss"]
+[ext_resource type="AudioStream" uid="uid://c0c5mdgnkrjyx" path="res://assets/sfx/rugido.mp3" id="2_yd8q7"]
+[ext_resource type="AudioStream" uid="uid://crfgoskbnqrb8" path="res://assets/sfx/fogo.mp3" id="3_j33i7"]
+[ext_resource type="AudioStream" uid="uid://ceb1dte58adiu" path="res://assets/sfx/boitata sobro de fogo.mp3" id="4_e8141"]
+[ext_resource type="AudioStream" uid="uid://yy6ybaddfl1a" path="res://assets/sfx/dash.mp3" id="5_q02kp"]
+[ext_resource type="AudioStream" uid="uid://3h0xx4tsckl8" path="res://assets/sfx/chamas caindo.mp3" id="6_myaaq"]
+[ext_resource type="AudioStream" uid="uid://dgk8fyi4jdpx6" path="res://assets/sfx/batida pesada.mp3" id="7_2h7xf"]
 
 [node name="Boitata" type="Node2D" unique_id=70497200]
 script = ExtResource("1_boss")
@@ -10,3 +16,31 @@ sopro_duration = 1.0
 sopro_rest = 0.5
 investida_rest = 1.5
 burn_time_end = 5.5
+
+[node name="RoarSFX" type="AudioStreamPlayer2D" parent="." unique_id=890129937]
+stream = ExtResource("2_yd8q7")
+volume_db = -5.0
+pitch_scale = 0.65
+
+[node name="ChargeSFX" type="AudioStreamPlayer2D" parent="." unique_id=1789628816]
+stream = ExtResource("3_j33i7")
+volume_db = -10.0
+pitch_scale = 0.8
+
+[node name="BreathSFX" type="AudioStreamPlayer2D" parent="." unique_id=1216209271]
+stream = ExtResource("4_e8141")
+volume_db = -3.0
+
+[node name="DashSFX" type="AudioStreamPlayer2D" parent="." unique_id=1664085066]
+stream = ExtResource("5_q02kp")
+volume_db = -5.0
+pitch_scale = 0.65
+
+[node name="RainSFX" type="AudioStreamPlayer2D" parent="." unique_id=1752631429]
+stream = ExtResource("6_myaaq")
+pitch_scale = 0.85
+
+[node name="DeathSFX" type="AudioStreamPlayer2D" parent="." unique_id=1589928286]
+stream = ExtResource("7_2h7xf")
+volume_db = -3.0
+pitch_scale = 0.7

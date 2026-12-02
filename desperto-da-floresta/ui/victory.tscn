@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dqtl7vb2elftm"]
 
-[ext_resource type="Script" path="res://ui/victory.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://diks6jtogdpgl" path="res://ui/victory.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://byeuj13s5t8rb" path="res://assets/sfx/vitoria.mp3" id="2_uhicc"]
 
-[node name="Victory" type="Control"]
+[node name="Victory" type="Control" unique_id=360575215]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,3 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+
+[node name="WinSFX" type="AudioStreamPlayer2D" parent="." unique_id=858372495]
+stream = ExtResource("2_uhicc")
+volume_db = -5.832

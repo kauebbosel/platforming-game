@@ -26,6 +26,7 @@ var _flames: Array[Polygon2D] = []
 
 
 func _ready() -> void:
+	MusicManager.play_music(preload("res://soundtrack/miniboss.mp3"))
 	assert(boss_scene != null, "BoitataRoom precisa de uma Boss Scene no Inspetor!")
 	_player.in_boitata_fight = true  # Benção do Curupira vale só aqui
 	_build_decor()

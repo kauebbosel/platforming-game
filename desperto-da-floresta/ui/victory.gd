@@ -18,6 +18,8 @@ var _hint: Label
 
 
 func _ready() -> void:
+	$WinSFX.play()
+	MusicManager.play_music(preload("res://soundtrack/Menu_principal.mp3"))
 	_build()
 	await DialogueBox.play(self, Dialogues.EPILOGO)
 	_screen_ready = true

@@ -162,3 +162,32 @@ func _spawn_leaf(at: Vector2) -> void:
 	parent.add_child(leaf)
 	leaf.global_position = at
 	leaf.pop(Vector2(randf_range(-60.0, 60.0), randf_range(-160.0, -110.0)))
+
+
+func _on_attack_component_active_started() -> void:
+	if has_node("AttackSFX"):
+		$AttackSFX.pitch_scale = randf_range(0.9, 1.1)
+		$AttackSFX.play(1)
+
+	if has_node("ChargeSFX"):
+		$ChargeSFX.play(1)
+
+	if has_node("FireSFX"):
+		$FireSFX.stop()
+
+
+func _on_attack_component_active_ended() -> void:
+	if has_node("ChargeSFX"):
+		$ChargeSFX.stop()
+
+
+func _on_attack_component_attack_started() -> void:
+	if has_node("FireSFX"):
+		$FireSFX.play()
+		
+func _on_attack_component_attack_finished() -> void:
+	if has_node("ChargeSFX"):
+		$ChargeSFX.stop()
+
+	if has_node("FireSFX"):
+		$FireSFX.stop()

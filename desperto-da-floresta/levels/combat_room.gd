@@ -85,6 +85,7 @@ var _elite_name: String = ""
 
 func _ready() -> void:
 	_grace_active = grace_time > 0.0  # liga antes de os inimigos nascerem: nascem travados
+	MusicManager.play_music(preload("res://soundtrack/Floresta.mp3"))
 	_exit.visible = false
 	_exit.monitoring = false
 	_exit.body_entered.connect(_on_exit_body_entered)

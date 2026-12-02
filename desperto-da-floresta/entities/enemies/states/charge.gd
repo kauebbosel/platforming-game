@@ -12,9 +12,11 @@ const RECOVERY_COLOR: Color = Color(0.7, 0.7, 0.7)
 
 var _dir: int = 1
 var _hit_wall: bool = false
+var _dash_sound_played: bool = false
 
 
 func enter() -> void:
+
 	# Vira para onde o alvo está agora e trava essa direção até o fim.
 	if enemy.is_target_alive():
 		var dx: float = enemy.get_target().global_position.x - enemy.global_position.x
@@ -24,6 +26,11 @@ func enter() -> void:
 	_hit_wall = false
 	enemy.velocity.x = 0.0
 	enemy.attack.start()
+	
+	var sfx = enemy.get_node_or_null("PrepareSFX")
+	if sfx != null:
+		sfx.play()
+	_dash_sound_played = false
 
 
 func exit() -> void:
@@ -36,6 +43,11 @@ func physics_update(delta: float) -> void:
 
 	match enemy.attack.state:
 		AttackComponent.State.ACTIVE:
+			if not _dash_sound_played:
+				_dash_sound_played = true
+				var sfx = enemy.get_node_or_null("DashSFX")
+				if sfx != null:
+					sfx.play()
 			enemy.sprite.modulate = Color.WHITE
 			# Para na parede ou na borda (não se joga no vazio).
 			enemy.velocity.x = 0.0 if (_hit_wall or not enemy.has_ground_ahead(_dir)) else _dir * enemy.data.charge_speed
@@ -56,4 +68,3 @@ func physics_update(delta: float) -> void:
 	if not enemy.attack.is_attacking():
 		enemy.attack_cooldown_left = enemy.data.attack_cooldown
 		state_machine.transition_to("chase")
-
