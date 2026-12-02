@@ -18,11 +18,13 @@ var _cursor: TextureRect
 var _opened_ms: int = 0
 var _busy: bool = false
 var _controls: ControlsPanel
+var _settings: SettingsPanel
 var _style_normal: StyleBox
 var _style_selected: StyleBox
 
 
 func _ready() -> void:
+	DisplaySettings.apply_saved_once()  # tamanho da janela / tela cheia salvos (uma vez por execução)
 	_opened_ms = Time.get_ticks_msec()
 	_style_normal = _make_style(BUTTON_ART, Color(0.30, 0.20, 0.14))
 	_style_selected = _make_style(BUTTON_SELECTED_ART, Color(0.62, 0.40, 0.20))
@@ -34,8 +36,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _controls != null and _controls.visible:
-		return  # a tela de controles trata o input
+	if (_controls != null and _controls.visible) or (_settings != null and _settings.visible):
+		return  # as telas de controles e de opções tratam o input
 	if _busy or Time.get_ticks_msec() - _opened_ms < INPUT_LOCK_MS:
 		return
 	if event.is_action_pressed(&"ui_up") or _is_key(event, KEY_W):
@@ -61,6 +63,12 @@ func _on_controls() -> void:
 	if _busy:
 		return
 	_controls.open()
+
+
+func _on_settings() -> void:
+	if _busy:
+		return
+	_settings.open()
 
 
 func _on_quit() -> void:
@@ -139,6 +147,7 @@ func _build() -> void:
 
 	_add_button("Jogar", _on_play, column)
 	_add_button("Controles", _on_controls, column)
+	_add_button("Opções", _on_settings, column)
 	if not OS.has_feature("web"):
 		_add_button("Sair", _on_quit, column)
 	# Resumo das teclas, para quem joga pela primeira vez já ver sem abrir nada.
@@ -156,6 +165,8 @@ func _build() -> void:
 	# Por último: fica por cima de tudo e recebe o input primeiro.
 	_controls = ControlsPanel.new()
 	add_child(_controls)
+	_settings = SettingsPanel.new()
+	add_child(_settings)
 
 
 func _label(text: String, size: int, color: Color) -> Label:
