@@ -57,7 +57,7 @@ func physics_update(delta: float) -> void:
 	enemy.velocity = enemy.velocity.move_toward(Vector2(want_x, want_y), data.fly_acceleration * delta)
 	enemy.move_and_slide()
 
-	if enemy.attack_cooldown_left <= 0.0 and dx <= data.attack_range:
+	if enemy.attack_cooldown_left <= 0.0 and dx <= data.attack_range and not enemy.attack_locked:
 		state_machine.transition_to(data.attack_state)
 
 func exit() -> void:
@@ -81,3 +81,4 @@ func _sentinel_want_x(to_target_x: float) -> float:
 	if absf(off) >= data.anchor_radius and signf(want) == signf(off):
 		want = 0.0
 	return want
+

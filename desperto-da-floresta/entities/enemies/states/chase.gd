@@ -26,7 +26,7 @@ func physics_update(delta: float) -> void:
 	if absf(offset.x) <= enemy.data.attack_range:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, enemy.data.friction * delta)
 		var level: bool = absf(offset.y) <= enemy.data.attack_vertical_range
-		if level and enemy.attack_cooldown_left <= 0.0:
+		if level and enemy.attack_cooldown_left <= 0.0 and not enemy.attack_locked:
 			# Colado nele: coice em vez do ataque normal (só quem tem kick_range, a Mula).
 			var use_kick: bool = enemy.data.kick_range > 0.0 and absf(offset.x) <= enemy.data.kick_range
 			state_machine.transition_to(enemy.data.kick_state if use_kick else enemy.data.attack_state)
@@ -52,4 +52,5 @@ func update_walk_sfx() -> void:
 			walk_sfx.play()
 	else:
 		walk_sfx.stop()
+
 

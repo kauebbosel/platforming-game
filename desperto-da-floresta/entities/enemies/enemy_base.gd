@@ -17,6 +17,9 @@ const EDGE_PROBE: float = 8.0
 const EDGE_DROP: float = 10.0
 ## Alertado: persegue o Valtair de qualquer distância (a CombatRoom alerta todos 2 s depois da entrada).
 var alerted: bool = false
+## Proteção do começo da luta: enquanto true o inimigo anda e persegue, mas NÃO ataca (a CombatRoom liga
+## e desliga; ver CombatRoom.grace_time).
+var attack_locked: bool = false
 
 @export var data: EnemyData
 ## Marque se a arte original olha para a direita (desmarque se olhar para a esquerda).

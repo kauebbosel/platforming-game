@@ -51,6 +51,13 @@ signal cleared
 ## raio de detecção (ninguém fica esquecido num canto). Quem nasce depois (levas) já nasce
 ## alertado. 0 = desligado (vale só o raio de detecção de cada um).
 @export var aggro_delay: float = 2.0
+## Proteção do começo da luta: os inimigos se aproximam, mas NÃO atacam, para o jogador se
+## preparar. Dura `grace_time` s ou, se vier antes, `grace_after_move` s depois de o Valtair se
+## mexer. Quem já entra andando ainda ganha `grace_after_move`. 0 = sem proteção.
+@export var grace_time: float = 1.5
+@export var grace_after_move: float = 0.5
+## Quanto o Valtair precisa se afastar de onde começou para contar como "se mexeu" (px).
+const GRACE_MOVE_DISTANCE: float = 4.0
 
 @onready var _spawns: Node = $Spawns
 @onready var _exit: Area2D = $ExitDoor
@@ -61,6 +68,11 @@ var _alive: int = 0
 var _pending: Array[EnemySpawn] = []
 var _scheduled: int = 0
 var _alerted: bool = false
+var _grace_active: bool = false
+var _grace_elapsed: float = 0.0
+var _grace_moved_at: float = -1.0
+var _grace_start_set: bool = false
+var _grace_start_pos: Vector2 = Vector2.ZERO
 var _is_cleared: bool = false
 var _player_at_exit: bool = false
 var _exit_requested: bool = false
@@ -72,6 +84,7 @@ var _elite_name: String = ""
 
 
 func _ready() -> void:
+	_grace_active = grace_time > 0.0  # liga antes de os inimigos nascerem: nascem travados
 	_exit.visible = false
 	_exit.monitoring = false
 	_exit.body_entered.connect(_on_exit_body_entered)
@@ -96,6 +109,32 @@ func _ready() -> void:
 			get_tree().create_timer(aggro_delay).timeout.connect(_alert_all)
 
 
+## Conta a proteção do começo: acaba em `grace_time` s, ou `grace_after_move` s depois de o
+## Valtair se mexer (o que vier primeiro). Se ele já entra andando, o movimento conta desde o início.
+func _update_grace(delta: float) -> void:
+	_grace_elapsed += delta
+	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+	if player != null:
+		if not _grace_start_set:
+			_grace_start_set = true
+			_grace_start_pos = player.global_position
+		if _grace_moved_at < 0.0:
+			var body: CharacterBody2D = player as CharacterBody2D
+			var walking: bool = body != null and absf(body.velocity.x) > 10.0
+			if walking or player.global_position.distance_to(_grace_start_pos) > GRACE_MOVE_DISTANCE:
+				_grace_moved_at = _grace_elapsed
+	var moved_long_enough: bool = _grace_moved_at >= 0.0 and _grace_elapsed - _grace_moved_at >= grace_after_move
+	if _grace_elapsed >= grace_time or moved_long_enough:
+		_end_grace()
+
+
+func _end_grace() -> void:
+	_grace_active = false
+	for enemy in _enemies:
+		if is_instance_valid(enemy):
+			enemy.attack_locked = false
+
+
 ## Alerta todos os inimigos vivos (e os que ainda vão nascer).
 func _alert_all() -> void:
 	_alerted = true
@@ -104,7 +143,9 @@ func _alert_all() -> void:
 			enemy.alert()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _grace_active:
+		_update_grace(delta)
 	if _pending.is_empty() or _is_cleared:
 		return
 	var next_wave: int = 1000000
@@ -151,6 +192,7 @@ func _spawn_enemy(scene: PackedScene, at: Vector2) -> void:
 	_alive += 1
 	if _alerted:
 		enemy.alert()
+	enemy.attack_locked = _grace_active
 
 
 func _on_enemy_died() -> void:
