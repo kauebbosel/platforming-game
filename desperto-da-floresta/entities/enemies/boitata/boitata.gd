@@ -257,6 +257,9 @@ func _physics_process(delta: float) -> void:
 	_place_segments()
 	_place_tail()
 	_update_art()
+	for sfx in [$RoarSFX, $ChargeSFX, $BreathSFX,
+			$DashSFX, $RainSFX, $DeathSFX]:
+		sfx.global_position = _head.global_position
 
 
 func _process(_delta: float) -> void:
@@ -272,6 +275,33 @@ func _process(_delta: float) -> void:
 func _set_state(new_state: State) -> void:
 	state = new_state
 	_state_time = 0.0
+	$ChargeSFX.stop()
+	$BreathSFX.stop()
+	$DashSFX.stop()
+
+	match new_state:
+		State.INTRO:
+			$RoarSFX.play()
+
+		State.SOPRO_WIND:
+			$ChargeSFX.play()
+
+		State.SOPRO_FIRE:
+			$BreathSFX.play()
+
+		State.INVEST_WIND:
+			$RoarSFX.play()
+
+		State.INVEST_DASH:
+			$DashSFX.play()
+
+		State.FIRE_RAIN:
+			$ChargeSFX.play()
+
+		State.DEAD:
+			$RoarSFX.stop()
+			$RainSFX.stop()
+			$DeathSFX.play()
 	match new_state:
 		State.ROAM:
 			_roam_clock = 0.0
@@ -478,6 +508,7 @@ func _fire_rain(delta: float) -> void:
 			for column in _waves[w]:
 				_add_marker(_column_x(column))
 	if _wave_index < _waves.size() and _wave_clock >= float(_wave_index) * wave_gap:
+		$RainSFX.play()
 		for column in _waves[_wave_index]:
 			BoitataEmber.spawn(get_parent(), _column_x(column), -20.0, floor_y, ember_fall_speed, damage_brasas, self, _burn_time(), _burn_width(), damage_queimadura)
 		_clear_markers()

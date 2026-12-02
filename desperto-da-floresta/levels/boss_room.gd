@@ -55,6 +55,7 @@ func _ready() -> void:
 	_spawn_boss()
 	await DialogueBox.play(self, Dialogues.CURUPIRA_ANTES)
 
+	MusicManager.play_music(preload("res://soundtrack/Curupira.mp3"))
 
 func is_cleared() -> bool:
 	return _is_cleared

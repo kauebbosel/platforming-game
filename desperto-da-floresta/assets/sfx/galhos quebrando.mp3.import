@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bbqh6hp006ein"
+path="res://.godot/imported/galhos quebrando.mp3-bd7f2ad032533d54369fc03049e0047b.mp3str"
+
+[deps]
+
+source_file="res://assets/sfx/galhos quebrando.mp3"
+dest_files=["res://.godot/imported/galhos quebrando.mp3-bd7f2ad032533d54369fc03049e0047b.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

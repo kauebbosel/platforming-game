@@ -74,6 +74,7 @@ func open() -> void:
 
 
 func _close() -> void:
+	get_parent()._play_click_sfx()
 	hide()
 	closed.emit()
 

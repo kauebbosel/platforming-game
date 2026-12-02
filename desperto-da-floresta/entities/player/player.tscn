@@ -29,6 +29,7 @@
 [ext_resource type="AudioStream" uid="uid://gkrawhpfw8lq" path="res://assets/sfx/disparo projetil.mp3" id="27_qpopc"]
 [ext_resource type="AudioStream" uid="uid://dd7gdim574y5c" path="res://assets/sfx/item pickup.mp3" id="28_wq0jh"]
 [ext_resource type="AudioStream" uid="uid://q0un3mg8565l" path="res://assets/sfx/dano.mp3" id="29_gt4e4"]
+[ext_resource type="AudioStream" uid="uid://yy6ybaddfl1a" path="res://assets/sfx/dash.mp3" id="30_24ehl"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(14, 28)
@@ -161,6 +162,11 @@ volume_db = -4.86
 [node name="HurtSFX" type="AudioStreamPlayer2D" parent="." unique_id=273875686]
 stream = ExtResource("29_gt4e4")
 volume_db = -5.0
+
+[node name="DashSFX" type="AudioStreamPlayer2D" parent="." unique_id=1396539712]
+stream = ExtResource("30_24ehl")
+volume_db = -8.0
+pitch_scale = 1.1
 
 [connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
 [connection signal="active_started" from="AttackComponent" to="." method="_on_attack_component_active_started"]

@@ -4,6 +4,8 @@
 [ext_resource type="Resource" uid="uid://dhq2okp5n5lkt" path="res://entities/enemies/corpo_seco/corpo_seco.tres" id="2_data"]
 [ext_resource type="Resource" path="res://entities/enemies/corpo_seco/corpo_seco_garra.tres" id="3_atk"]
 [ext_resource type="Texture2D" uid="uid://sg7qaf6pk5wx" path="res://assets/art/random/corpo_seco.png" id="4_tex"]
+[ext_resource type="AudioStream" uid="uid://8t36hjdvl8ix" path="res://assets/sfx/Golpe no ar.mp3" id="5_8r6ad"]
+[ext_resource type="AudioStream" uid="uid://d0fef6e54qeps" path="res://assets/sfx/andar.mp3" id="5_n51mh"]
 
 [sub_resource type="RectangleShape2D" id="cs_body"]
 size = Vector2(16, 30)
@@ -44,9 +46,14 @@ shape = SubResource("cs_hit")
 stream = null
 
 [node name="WalkSFX" parent="." index="7" unique_id=1848356511]
+stream = ExtResource("5_n51mh")
 pitch_scale = 1.3
 
 [node name="SpriteAnimator" parent="." index="8" unique_id=782944145]
 profile = "corpo_seco"
+
+[node name="AttackSFX" type="AudioStreamPlayer2D" parent="." index="9" unique_id=1022458057]
+stream = ExtResource("5_8r6ad")
+volume_db = -8.0
 
 [connection signal="active_started" from="AttackComponent" to="." method="_on_attack_component_active_started"]

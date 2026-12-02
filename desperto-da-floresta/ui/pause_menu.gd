@@ -161,6 +161,7 @@ func _input(event: InputEvent) -> void:
 	if Time.get_ticks_msec() - _opened_ms < INPUT_LOCK_MS:
 		return
 	if event.is_action_pressed(&"pause"):
+		_play_click_sfx()
 		_close()
 	elif _pressed(event, &"move_left", &"ui_left"):
 		_move(-1, 0)
@@ -177,6 +178,15 @@ func _input(event: InputEvent) -> void:
 func _pressed(event: InputEvent, action: StringName, fallback: StringName) -> bool:
 	return event.is_action_pressed(action) or event.is_action_pressed(fallback)
 
+func _play_click_sfx() -> void:
+	var sfx = AudioStreamPlayer.new()
+	sfx.stream = preload("res://assets/sfx/menu.mp3")
+	sfx.volume_db = -5.0
+	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	get_tree().root.add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
 
 func _move(dx: int, dy: int) -> void:
 	_confirming = false
@@ -204,6 +214,8 @@ func _activate() -> void:
 
 	if _area != Area.BUTTONS:
 		return
+	
+	_play_click_sfx()
 	match _button_index:
 		0:
 			_close()

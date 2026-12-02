@@ -162,4 +162,29 @@ func _spawn_leaf(at: Vector2) -> void:
 
 
 func _on_attack_component_active_started() -> void:
-	pass # Replace with function body.
+	if has_node("AttackSFX"):
+		$AttackSFX.pitch_scale = randf_range(0.9, 1.1)
+		$AttackSFX.play(1)
+
+	if has_node("ChargeSFX"):
+		$ChargeSFX.play(1)
+
+	if has_node("FireSFX"):
+		$FireSFX.stop()
+
+
+func _on_attack_component_active_ended() -> void:
+	if has_node("ChargeSFX"):
+		$ChargeSFX.stop()
+
+
+func _on_attack_component_attack_started() -> void:
+	if has_node("FireSFX"):
+		$FireSFX.play()
+		
+func _on_attack_component_attack_finished() -> void:
+	if has_node("ChargeSFX"):
+		$ChargeSFX.stop()
+
+	if has_node("FireSFX"):
+		$FireSFX.stop()

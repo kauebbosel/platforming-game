@@ -18,6 +18,7 @@ func enter() -> void:
 	player.dash_cooldown_left = player.stats.dash_cooldown
 	if not player.is_on_floor():
 		player.air_dashes_left -= 1
+	player.get_node("DashSFX").play()
 
 func physics_update(delta: float) -> void:
 	player.velocity.x = _direction * (player.stats.dash_distance / player.stats.dash_duration)

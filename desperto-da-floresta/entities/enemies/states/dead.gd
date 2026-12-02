@@ -15,6 +15,11 @@ func enter() -> void:
 	DeathPuff.spawn(enemy.get_parent(), enemy.global_position + Vector2(0.0, -12.0), 2.0 if enemy.data.max_health >= 100 else 1.0)
 	# O corpo deixa de ser alvo. Adiado: a morte acontece dentro de um callback de física.
 	enemy.hurtbox.set_deferred("monitorable", false)
+	
+	var fly_sfx = enemy.get_node_or_null("FlySFX")
+
+	if fly_sfx != null:
+		fly_sfx.stop()
 
 
 func physics_update(delta: float) -> void:

@@ -31,6 +31,9 @@ func enter() -> void:
 	_shots_left = maxi(1, enemy.data.seed_count)
 	enemy.velocity.x = 0.0
 	enemy.sprite.modulate = TELEGRAPH_COLOR
+	var sfx = enemy.get_node_or_null("PrepareSFX")
+	if sfx != null:
+		sfx.play()
 
 
 func exit() -> void:
@@ -86,3 +89,7 @@ func _fire_one(target: Node2D) -> void:
 	var aim: Vector2 = target.global_position + AIM_OFFSET - origin
 	aim = aim.rotated(deg_to_rad(randf_range(-JITTER_DEGREES, JITTER_DEGREES)))
 	ranged.try_fire_toward(aim)
+	var sfx = enemy.get_node_or_null("SeedSFX")
+	if sfx != null:
+		sfx.pitch_scale = randf_range(1.2, 1.4)
+		sfx.play()

@@ -52,6 +52,7 @@ func _is_key(event: InputEvent, keycode: Key) -> bool:
 
 
 func _on_play() -> void:
+	_play_click_sfx()
 	if _busy:
 		return
 	_busy = true
@@ -59,12 +60,14 @@ func _on_play() -> void:
 
 
 func _on_controls() -> void:
+	_play_click_sfx()
 	if _busy:
 		return
 	_controls.open()
 
 
 func _on_quit() -> void:
+	_play_click_sfx()
 	if _busy:
 		return
 	_busy = true
@@ -168,3 +171,15 @@ func _label(text: String, size: int, color: Color) -> Label:
 	label.add_theme_constant_override("outline_size", 3)
 	label.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.1))
 	return label
+
+
+
+func _play_click_sfx() -> void:
+	var sfx = AudioStreamPlayer.new()
+	sfx.stream = $ClickSFX.stream
+	sfx.volume_db = -5.0
+	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	get_tree().root.add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()

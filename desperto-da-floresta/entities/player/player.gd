@@ -276,6 +276,8 @@ func grant_relic(relic: RelicData) -> void:
 	var gained: int = health.max_health - old_max
 	if gained > 0:
 		health.heal(gained)
+		
+	$RelicSFX.play()
 
 
 ## O que esta relíquia faria com os limites de atributos se o Valtair a pegasse agora
