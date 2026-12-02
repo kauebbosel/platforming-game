@@ -142,6 +142,13 @@ func _spawn_relic_choices() -> int:
 	return count
 
 
+## Enquanto um pedestal mostra nome e descrição, esconde a mensagem do alto da tela para os dois
+## textos não ficarem um em cima do outro (ela volta quando o Valtair se afasta).
+func _process(_delta: float) -> void:
+	if _is_cleared:
+		_message.visible = not RelicPedestal.any_focused(get_tree())
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (_is_cleared and _exit.visible and _player_at_exit and not _exit_requested):
 		return
@@ -171,3 +178,4 @@ func _on_exit_body_entered(body: Node2D) -> void:
 func _on_exit_body_exited(body: Node2D) -> void:
 	if body.is_in_group(&"player"):
 		_player_at_exit = false
+
