@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dcds1prgrlown"]
 
-[ext_resource type="Script" uid="uid://chfdpnu5ufngj" path="res://map/map_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://dmnw117oudpfr" path="res://map/map_screen.gd" id="1"]
 [ext_resource type="Resource" path="res://map/default_map_theme.tres" id="2"]
 
-[node name="MapScreen" type="Control"]
+[node name="MapScreen" type="Control" unique_id=205318771]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

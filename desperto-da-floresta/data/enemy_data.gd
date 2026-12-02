@@ -89,3 +89,20 @@ extends Resource
 @export_group("Sementes")
 @export var seed_count: int = 3
 @export var seed_spread_degrees: float = 14.0
+
+@export_group("Coice")
+## Distância horizontal (px) em que o inimigo usa o coice em vez do ataque normal: o Valtair colado
+## nele, na mesma altura. 0 = não tem coice (só a Mula tem).
+@export var kick_range: float = 0.0
+## Nome do estado do coice (tem de existir um nó com esse nome no StateMachine).
+@export var kick_state: StringName = &"kick"
+
+@export_group("Âncora")
+## Voador sentinela: com valor > 0 ele fica de guarda perto de onde nasceu (até este raio na
+## horizontal, na altura em que nasceu) em vez de perseguir o Valtair. 0 = persegue (a Cuca comum).
+@export var anchor_radius: float = 0.0
+
+@export_group("Elite")
+## Pode virar elite (receber um afixo)? Desmarque nos que já têm identidade própria (o Mapinguari,
+## que não recua) ou são fracos de propósito (o Corpo Seco, feito para hordas).
+@export var can_be_elite: bool = true

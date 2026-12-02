@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+max_health = 20
+move_speed = 60.0
+friction = 400.0
+detect_range = 700.0
+attack_range = 380.0
+attack_state = &"shoot"
+attack_cooldown = 1.8
+flying = true
+keep_distance_min = 90.0
+leaves_min = 2
+leaves_max = 4
+hurt_duration = 0.2
+knockback_scale = 0.4
+deals_fire = true
+anchor_radius = 50.0
+

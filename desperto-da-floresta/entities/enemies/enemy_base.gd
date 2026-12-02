@@ -10,6 +10,16 @@ extends CharacterBody2D
 ## Para voador: basta marcar EnemyData.flying (o modo de movimento é ajustado em _ready).
 
 const LEAF_SCENE: PackedScene = preload("res://entities/pickups/leaf_pickup.tscn")
+## Mostra o número de dano sobre o inimigo atingido (laranja com "!" = golpe potencializado).
+const SHOW_DAMAGE_NUMBERS: bool = true
+## Quanto o corpo é deslocado à frente (px) e até que profundidade (px) o chão conta como "chão à frente".
+const EDGE_PROBE: float = 8.0
+const EDGE_DROP: float = 10.0
+## Alertado: persegue o Valtair de qualquer distância (a CombatRoom alerta todos 2 s depois da entrada).
+var alerted: bool = false
+## Proteção do começo da luta: enquanto true o inimigo anda e persegue, mas NÃO ataca (a CombatRoom liga
+## e desliga; ver CombatRoom.grace_time).
+var attack_locked: bool = false
 
 @export var data: EnemyData
 ## Marque se a arte original olha para a direita (desmarque se olhar para a esquerda).
@@ -40,12 +50,23 @@ func _ready() -> void:
 	health.reset()
 	hurtbox.hit_received.connect(_on_hit_received)
 	health.died.connect(_on_died)
+	health.damaged.connect(_show_damage_number)
 	state_machine.init(self)
 
 
 func _physics_process(delta: float) -> void:
 	if attack_cooldown_left > 0.0:
 		attack_cooldown_left -= delta
+
+
+## Inimigos de chão não andam no vazio: Chase e Charge usam isto para parar na borda de
+## plataformas e fossos em vez de cair. Testa se haveria chão logo à frente (o corpo
+## deslocado EDGE_PROBE px). Voadores e quem está no ar não são afetados (sempre true).
+func has_ground_ahead(direction: float) -> bool:
+	if data.flying or is_zero_approx(direction) or not is_on_floor():
+		return true
+	var shifted: Transform2D = global_transform.translated(Vector2(signf(direction) * EDGE_PROBE, 0.0))
+	return test_move(shifted, Vector2(0.0, EDGE_DROP))
 
 
 func apply_gravity(delta: float) -> void:
@@ -77,7 +98,12 @@ func is_target_alive() -> bool:
 func can_see_target() -> bool:
 	if not is_target_alive():
 		return false
-	return global_position.distance_to(get_target().global_position) <= data.detect_range
+	return alerted or global_position.distance_to(get_target().global_position) <= data.detect_range
+
+
+## Passa a perseguir o Valtair mesmo fora do raio de detecção (ver CombatRoom.aggro_delay).
+func alert() -> void:
+	alerted = true
 
 
 func set_facing(dir: int) -> void:
@@ -106,6 +132,14 @@ func _flash_hit() -> void:
 	create_tween().tween_property(sprite, "self_modulate", Color.WHITE, 0.12)
 
 
+## Número de dano sobre o inimigo (desligue com SHOW_DAMAGE_NUMBERS = false).
+func _show_damage_number(amount: int, source: Node) -> void:
+	if not SHOW_DAMAGE_NUMBERS:
+		return
+	var empowered: bool = source != null and "last_hit_empowered" in source and source.last_hit_empowered
+	DamageNumber.spawn(get_parent(), global_position + Vector2(0.0, -30.0), amount, empowered)
+
+
 func _on_died() -> void:
 	get_tree().call_group(&"player", &"on_enemy_killed")  # Maldição do Mapinguari
 	_drop_leaves()
@@ -128,16 +162,3 @@ func _spawn_leaf(at: Vector2) -> void:
 	parent.add_child(leaf)
 	leaf.global_position = at
 	leaf.pop(Vector2(randf_range(-60.0, 60.0), randf_range(-160.0, -110.0)))
-
-
-func _on_attack_component_active_started() -> void:
-	$ChargeSFX.play(1)
-	$FireSFX.stop()
-
-
-func _on_attack_component_active_ended() -> void:
-	$ChargeSFX.stop()
-
-
-func _on_attack_component_attack_started() -> void:
-	$FireSFX.play()

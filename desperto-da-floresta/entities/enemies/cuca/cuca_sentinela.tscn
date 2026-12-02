@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/cuca/cuca.tscn" id="1_cuca"]
+[ext_resource type="Resource" path="res://entities/enemies/cuca/cuca_sentinela.tres" id="2_data"]
+
+[node name="MatintaPerera" instance=ExtResource("1_cuca")]
+data = ExtResource("2_data")

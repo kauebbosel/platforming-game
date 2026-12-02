@@ -114,9 +114,15 @@ var _slot_icons: Array[TextureRect] = []
 var _slot_empties: Array[Panel] = []
 var _select_frame: Panel
 var _buttons: Array[PauseButton] = []
+## O que cada botão faz (mesma ordem de `_buttons`): continue, controls, menu, quit.
+var _actions: Array[StringName] = []
+## Tela de controles (a mesma do menu principal), aberta por cima do menu de pausa.
+var _controls: ControlsPanel
 var _button_cursor: TextureRect
 var _desc_name: Label
 var _desc_text: Label
+## Linha de baixo da caixa de descrição: "MÁX: ..." quando a relíquia mexe num atributo no limite.
+var _desc_limit: Label
 var _stats_layer: Control
 var _stat_leaves: Label
 
@@ -150,6 +156,8 @@ func _exit_tree() -> void:
 func _input(event: InputEvent) -> void:
 	if _closed:
 		return
+	if _controls != null and _controls.visible:
+		return  # a tela de controles trata o input (Esc/Enter/[E] fecham só ela)
 	# O mouse fica para os botões e as relíquias (GUI); consumir tudo impedia os cliques.
 	if event is InputEventMouse:
 		return
@@ -199,10 +207,12 @@ func _move(dx: int, dy: int) -> void:
 func _activate() -> void:
 	if _area != Area.BUTTONS:
 		return
-	match _button_index:
-		0:
+	match _actions[_button_index]:
+		&"continue":
 			_close()
-		1:
+		&"controls":
+			_controls.open()
+		&"menu":
 			# Abandonar a run perde tudo: pede para confirmar uma vez.
 			if not _confirming:
 				_confirming = true
@@ -210,7 +220,7 @@ func _activate() -> void:
 			else:
 				_close()
 				SceneManager.go_to_main_menu()
-		2:
+		&"quit":
 			get_tree().quit()
 
 
@@ -238,10 +248,27 @@ func _refresh() -> void:
 	var chosen: RelicData = null
 	if _area == Area.GRID and _grid_index < _relics.size():
 		chosen = _relics[_grid_index]
+	_desc_limit.text = ""
 	if chosen != null:
 		_desc_name.text = chosen.display_name
 		_desc_name.add_theme_color_override("font_color", RARITY_COLORS[chosen.rarity])
 		_desc_text.text = "[%s]  %s" % [RARITY_NAMES[chosen.rarity], chosen.description]
+		# Atributos desta relíquia que já estão no limite.
+		var capped_names: Array[String] = []
+		for modifier in chosen.modifiers:
+			var capped_label: String = StatLimits.label(modifier.stat)
+			if RunState.capped_stats.has(modifier.stat) and not capped_names.has(capped_label):
+				capped_names.append(capped_label)
+		if not capped_names.is_empty():
+			_desc_limit.text = "MÁX: " + ", ".join(capped_names)
+	elif not RunState.capped_stats.is_empty():
+		# Nada selecionado: resumo dos atributos que estão no limite.
+		var all_names: Array[String] = []
+		for stat in RunState.capped_stats:
+			all_names.append(StatLimits.label(stat))
+		_desc_name.text = "No limite"
+		_desc_name.add_theme_color_override("font_color", Color8(255, 182, 46))
+		_desc_text.text = ", ".join(all_names)
 	else:
 		_desc_name.text = ""
 		_desc_text.text = ""
@@ -251,7 +278,9 @@ func _refresh() -> void:
 		var selected: bool = _area == Area.BUTTONS and i == _button_index
 		_buttons[i].set_style(_button_style(selected))
 		_buttons[i].set_text_color(Color(1.0, 0.95, 0.75) if selected else Color(0.8, 0.75, 0.65))
-	_buttons[1].text = "Confirmar?" if _confirming else "Menu principal"
+	var menu_index: int = _actions.find(&"menu")
+	if menu_index >= 0:
+		_buttons[menu_index].text = "Confirmar?" if _confirming else "Menu principal"
 	_button_cursor.visible = _area == Area.BUTTONS
 	if _area == Area.BUTTONS:
 		_button_cursor.position = _buttons[_button_index].position + Vector2(-12.0, (BUTTON_SIZE.y - _button_cursor.size.y) / 2.0)
@@ -337,6 +366,11 @@ func _button_style(selected: bool) -> StyleBox:
 	if texture != null:
 		var textured: StyleBoxTexture = StyleBoxTexture.new()
 		textured.texture = texture
+		# Bordas fixas: o botão pode ser mais estreito que a arte (92 px) quando há 4 botões.
+		textured.texture_margin_left = 4.0
+		textured.texture_margin_right = 4.0
+		textured.texture_margin_top = 3.0
+		textured.texture_margin_bottom = 3.0
 		return textured
 	var flat: StyleBoxFlat = StyleBoxFlat.new()
 	flat.bg_color = Color(0.62, 0.40, 0.20) if selected else Color(0.30, 0.20, 0.14)
@@ -463,6 +497,10 @@ func _build() -> void:
 	_desc_text.size = Vector2(DESC_SIZE.x - DESC_TEXT_POS.x * 2.0, DESC_SIZE.y - DESC_TEXT_POS.y - 16.0)
 	_desc_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.add_child(_desc_text)
+	_desc_limit = _label("", 8, Color8(255, 182, 46))
+	_desc_limit.position = Vector2(DESC_TEXT_POS.x, DESC_SIZE.y - 14.0)
+	_desc_limit.size = Vector2(DESC_SIZE.x - DESC_TEXT_POS.x * 2.0, 10)
+	desc.add_child(_desc_limit)
 
 	# Vida e pedras (refeitas a cada _refresh) e Folhas.
 	_stats_layer = Control.new()
@@ -481,16 +519,20 @@ func _build() -> void:
 	root.add_child(_stat_leaves)
 
 	# Botões e cursor.
-	var labels: Array[String] = ["Continuar", "Menu principal"]
+	var labels: Array[String] = ["Continuar", "Controles", "Menu principal"]
+	_actions = [&"continue", &"controls", &"menu"]
 	if not OS.has_feature("web"):
 		labels.append("Sair")
-	var start_x: float = BUTTON_X
-	if labels.size() < 3:
-		start_x += BUTTON_PITCH / 2.0 * (3 - labels.size())  # centraliza com 2 botões
+		_actions.append(&"quit")
+	# Com 4 botões a largura de 92 não cabe no painel (e o cursor, 12 px à esquerda, passaria da borda):
+	# encolhe para 74 com 6 de espaço (até 3 botões, tudo como antes).
+	var button_size: Vector2 = BUTTON_SIZE if labels.size() <= 3 else Vector2(74.0, BUTTON_SIZE.y)
+	var gap: float = 12.0 if labels.size() <= 3 else 6.0
+	var start_x: float = roundf((480.0 - (button_size.x * labels.size() + gap * (labels.size() - 1))) / 2.0)  # centralizado
 	for i in labels.size():
-		var button: PauseButton = PauseButton.new(BUTTON_SIZE)
+		var button: PauseButton = PauseButton.new(button_size)
 		button.text = labels[i]
-		button.position = Vector2(start_x + i * BUTTON_PITCH, BUTTON_Y)
+		button.position = Vector2(start_x + i * (button_size.x + gap), BUTTON_Y)
 		button.hovered.connect(_on_button_hover.bind(i))
 		button.pressed.connect(_on_button_pressed.bind(i))
 		root.add_child(button)
@@ -501,6 +543,10 @@ func _build() -> void:
 	_button_cursor.size = Vector2(8, 16)
 	_button_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_button_cursor)
+
+	# Tela de controles por cima de tudo (a mesma do menu principal).
+	_controls = ControlsPanel.new()
+	add_child(_controls)
 
 
 func _on_slot_hover(index: int) -> void:

@@ -46,12 +46,14 @@ var nearby_vine: Node2D = null
 var climb_regrab_left: float = 0.0
 
 # Valores de fábrica; as relíquias são aplicadas sobre uma CÓPIA em refresh_stats().
-## Abaixo desta fração da vida máxima conta como "vida baixa" (Dente de Piranha).
-const LOW_HEALTH_THRESHOLD: float = 0.35
 ## Janela, depois de um dash, em que o próximo golpe conta como "logo após o dash" (Pena Encantada).
 const POST_DASH_DAMAGE_WINDOW: float = 1.5
 ## Invulnerabilidade logo depois de uma relíquia salvar o Valtair da morte.
 const DEATH_SAVE_INVULNERABILITY: float = 1.5
+
+## O último golpe (corpo a corpo ou tiro) saiu potencializado por uma relíquia? Os números de
+## dano dos inimigos usam isto para destacar o acerto.
+var last_hit_empowered: bool = false
 
 var _prev_state_name: String = ""
 var _post_dash_damage_left: float = 0.0
@@ -63,6 +65,7 @@ var _base_stats: PlayerStats
 var _base_max_health: int = 100
 
 var _was_on_floor: bool = false
+var _ledge_tween: Tween = null
 
 
 func _ready() -> void:
@@ -111,6 +114,7 @@ func _physics_process(delta: float) -> void:
 		climb_regrab_left -= delta
 	_try_start_climb()
 	_try_drop_through()
+	_try_ledge_snap()
 
 	# Dash: transição global, vale em qualquer estado (inclusive durante o golpe, que é cancelado).
 	# Roda antes dos estados, então a troca já vale neste mesmo frame.
@@ -149,6 +153,59 @@ func _try_drop_through() -> void:
 	if state_name != "Idle" and state_name != "Run":
 		return
 	drop_through_floor(0.3)
+
+
+## Ledge snap: faltou um pouquinho para subir na plataforma (os pés ficaram logo abaixo do topo,
+## ou o corpo só encostou na borda). Segurando [W] ou [Espaço], perto do ápice do pulo, ele é
+## puxado para cima da plataforma. Funciona em plataformas finas (one-way) e em chão sólido.
+## Roda antes dos estados, como o dash; o estado Fall/Jump pousa normalmente no frame seguinte.
+func _try_ledge_snap() -> void:
+	if stats.ledge_snap_height <= 0.0 or is_on_floor():
+		return
+	if not (Input.is_action_pressed(&"jump") or Input.is_action_pressed(&"move_up")):
+		return
+	# Só perto do ápice (ou caindo): subindo rápido ele provavelmente passa sozinho.
+	if velocity.y < -stats.ledge_snap_max_rise_speed:
+		return
+	var state_name: String = String(state_machine.current_state.name)
+	if state_name not in ["Jump", "Fall", "Attack"]:
+		return
+
+	# 1) Quanto dá para subir sem bater a cabeça em teto sólido (plataforma fina não bloqueia).
+	var headroom: float = stats.ledge_snap_height
+	var up_hit: KinematicCollision2D = KinematicCollision2D.new()
+	if test_move(global_transform, Vector2(0.0, -headroom), up_hit):
+		headroom = up_hit.get_travel().length()
+	if headroom < 1.0:
+		return
+
+	# 2) Do ponto elevado, desce: se existe um chão entre ali e onde ele está agora, é a borda.
+	var raised: Transform2D = global_transform.translated(Vector2(0.0, -headroom))
+	var down_hit: KinematicCollision2D = KinematicCollision2D.new()
+	if not test_move(raised, Vector2(0.0, headroom), down_hit):
+		return
+	if acos(clampf(down_hit.get_normal().dot(up_direction), -1.0, 1.0)) > floor_max_angle:
+		return  # não é um chão (parede ou teto)
+	var lift: float = headroom - down_hit.get_travel().length()
+	if lift < 0.5:
+		return  # o chão já está na altura dos pés: é só um pouso normal
+
+	global_position.y -= lift
+	velocity.y = 0.0
+	jump_cut_available = false
+	_smooth_ledge_visual(lift)
+
+
+## Esconde o "pulo" de poucos pixels do snap: o sprite parte da posição antiga e sobe rápido.
+func _smooth_ledge_visual(lift: float) -> void:
+	var visual: Node2D = get_node_or_null("Visual") as Node2D
+	if visual == null:
+		return
+	if _ledge_tween != null and _ledge_tween.is_valid():
+		_ledge_tween.kill()
+	visual.position.y = lift
+	_ledge_tween = create_tween()
+	_ledge_tween.tween_property(visual, "position:y", 0.0, 0.08)
 
 
 ## Se o chão sob o Valtair é uma plataforma fina (one-way), ignora ela por `duration` segundos,
@@ -219,7 +276,12 @@ func grant_relic(relic: RelicData) -> void:
 	var gained: int = health.max_health - old_max
 	if gained > 0:
 		health.heal(gained)
-	$RelicSFX.play()
+
+
+## O que esta relíquia faria com os limites de atributos se o Valtair a pegasse agora
+## (pedestal e loja usam para avisar antes). Ver RunState.preview_relic().
+func preview_relic(relic: RelicData) -> Dictionary:
+	return RunState.preview_relic(relic, _base_stats)
 
 
 func is_dead() -> bool:
@@ -291,6 +353,7 @@ func _on_damaged(_amount: int, source: Node) -> void:
 		return
 	var target: HealthComponent = source.get_node_or_null("Health") as HealthComponent
 	if target != null:
+		last_hit_empowered = false
 		target.take_damage(stats.thorns_damage, self)
 
 
@@ -316,15 +379,18 @@ func _melee_extra_mult() -> float:
 	if _post_dash_damage_left > 0.0:
 		mult *= stats.post_dash_damage_mult  # Pena Encantada: só o primeiro golpe
 		_post_dash_damage_left = 0.0
+	last_hit_empowered = not is_equal_approx(mult, 1.0)
 	return mult
 
 
 func _ranged_extra_mult() -> float:
-	return _low_health_mult()
+	var mult: float = _low_health_mult()
+	last_hit_empowered = not is_equal_approx(mult, 1.0)
+	return mult
 
 
 func _low_health_mult() -> float:
-	if health.health <= health.max_health * LOW_HEALTH_THRESHOLD:
+	if health.health <= health.max_health * stats.low_health_threshold:
 		return stats.low_health_damage_mult  # Dente de Piranha
 	return 1.0
 
@@ -442,23 +508,3 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				print("Relíquia: ", relic.display_name)
 		KEY_F5:  # morte normal (reinicia a sala)
 			health.take_damage(health.health)
-
-
-func _on_attack_component_active_started() -> void:
-		$AttackSFX.pitch_scale = randf_range(0.9, 1.1)
-		$AttackSFX.play(0.5)
-
-
-func _on_attack_component_hit_landed(hurtbox: Hurtbox) -> void:
-	$ImpactSFX.pitch_scale = randf_range(0.9, 1.1)
-	$ImpactSFX.play()
-
-
-func _on_ranged_attack_component_fired() -> void:
-	$BodoqueSFX.pitch_scale = randf_range(0.95, 1.05)
-	$BodoqueSFX.play()
-
-
-func _on_health_damaged(amount: int, source: Node) -> void:
-	$HurtSFX.pitch_scale = randf_range(0.95, 1.05)
-	$HurtSFX.play()
