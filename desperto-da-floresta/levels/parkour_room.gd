@@ -35,6 +35,11 @@ signal cleared
 @export var fall_margin: float = 80.0
 ## Quantos frames de posição guardar para escolher o ponto seguro (15 = ~0,25 s a 60 fps).
 const HISTORY_FRAMES: int = 15
+## Quanto chão aparece abaixo do ponto mais baixo do percurso (px). Antes a câmera descia até o
+## limite do percurso e mostrava uma faixa enorme de chão.
+const GROUND_VIEW_MARGIN: float = 56.0
+## Altura da tela do jogo (px): a câmera precisa caber entre o limite de cima e o de baixo.
+const VIEW_HEIGHT: float = 270.0
 ## Quanto o Valtair precisa se afastar do início para o cronômetro começar (px).
 const START_MOVE_DISTANCE: float = 12.0
 
@@ -107,16 +112,32 @@ func _setup_camera() -> void:
 	_camera.limit_left = int(_bounds.position.x)
 	_camera.limit_top = int(_bounds.position.y)
 	_camera.limit_right = int(_bounds.end.x)
-	_camera.limit_bottom = int(_bounds.end.y)
-	_camera.global_position = _player.global_position
+	var bottom: float = _bounds.end.y
+	var lowest: float = _lowest_surface()
+	if lowest > -INF:
+		bottom = minf(bottom, lowest + GROUND_VIEW_MARGIN)
+	_camera.limit_bottom = int(maxf(bottom, _bounds.position.y + VIEW_HEIGHT))
+	var rig: CameraRig = _camera as CameraRig
+	var offset: Vector2 = rig.follow_offset if rig != null else Vector2.ZERO
+	_camera.global_position = _player.global_position + offset
 	_camera.reset_smoothing()
 
 
-## Enquanto um pedestal mostra nome e descrição, esconde a mensagem do alto da tela para os dois
-## textos não ficarem um em cima do outro (ela volta quando o Valtair se afasta).
-func _process(_delta: float) -> void:
-	if _chest_opened:
-		_message.visible = not RelicPedestal.any_focused(get_tree())
+## y (mundo) da superfície mais baixa do percurso (chão ou plataforma, sem as paredes).
+func _lowest_surface() -> float:
+	var lowest: float = -INF
+	for node in layout.find_children("*", "StaticBody2D", true, false):
+		var body: StaticBody2D = node as StaticBody2D
+		if String(body.name).begins_with("Wall"):
+			continue
+		for child in body.get_children():
+			var shape_node: CollisionShape2D = child as CollisionShape2D
+			if shape_node == null:
+				continue
+			var rect: RectangleShape2D = shape_node.shape as RectangleShape2D
+			if rect != null:
+				lowest = maxf(lowest, body.global_position.y + shape_node.position.y - rect.size.y / 2.0)
+	return lowest
 
 
 func _physics_process(delta: float) -> void:

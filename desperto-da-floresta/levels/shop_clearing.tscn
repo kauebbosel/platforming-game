@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/props/tent_small.png" id="8_tent_s"]
 [ext_resource type="Texture2D" path="res://assets/art/props/tall_grass.png" id="9_grass"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
 
 [sub_resource type="RectangleShape2D" id="floor_shape"]
 size = Vector2(640, 40)
@@ -38,7 +38,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("bg_forest")
+texture = ExtResource("bg_img")
 expand_mode = 1
 stretch_mode = 6
 
@@ -47,7 +47,7 @@ position = Vector2(320, 330)
 
 [node name="Tiles" type="Node2D" parent="Floor"]
 script = ExtResource("tb_script")
-style = 0
+style = 5
 width = 640
 surface_y = -20
 depth = 48

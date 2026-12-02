@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://components/camera/camera_rig.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/bg_03.png" id="bg_img"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
 
 [sub_resource type="RectangleShape2D" id="floor_shape"]
 size = Vector2(640, 40)
@@ -43,7 +43,7 @@ position = Vector2(320, 330)
 
 [node name="Tiles" type="Node2D" parent="Floor"]
 script = ExtResource("tb_script")
-style = 0
+style = 5
 width = 640
 surface_y = -20
 depth = 48

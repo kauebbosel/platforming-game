@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://entities/hazards/vine.gd" id="3_vine"]
 [ext_resource type="Script" path="res://entities/hazards/spikes.gd" id="4_spikes"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_forest"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
 
 [sub_resource type="RectangleShape2D" id="shape_1"]
 size = Vector2(200, 40)
@@ -57,7 +57,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("bg_forest")
+texture = ExtResource("bg_img")
 expand_mode = 1
 stretch_mode = 6
 
@@ -66,7 +66,7 @@ position = Vector2(100.0, 460.0)
 
 [node name="Tiles" type="Node2D" parent="Ground_1"]
 script = ExtResource("tb_script")
-style = 0
+style = 5
 width = 200
 surface_y = -20
 depth = 48
@@ -79,7 +79,7 @@ position = Vector2(320.0, 460.0)
 
 [node name="Tiles" type="Node2D" parent="Ground_2"]
 script = ExtResource("tb_script")
-style = 0
+style = 5
 width = 120
 surface_y = -20
 depth = 48
@@ -92,10 +92,10 @@ position = Vector2(440.0, 408.0)
 
 [node name="Tiles" type="Node2D" parent="Plat_3"]
 script = ExtResource("tb_script")
-style = 0
+style = 3
 width = 60
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_3"]
 shape = SubResource("shape_3")
@@ -106,10 +106,10 @@ position = Vector2(530.0, 372.0)
 
 [node name="Tiles" type="Node2D" parent="Plat_4"]
 script = ExtResource("tb_script")
-style = 0
+style = 3
 width = 60
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_4"]
 shape = SubResource("shape_4")
@@ -120,10 +120,10 @@ position = Vector2(620.0, 336.0)
 
 [node name="Tiles" type="Node2D" parent="Plat_5"]
 script = ExtResource("tb_script")
-style = 0
+style = 3
 width = 60
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_5"]
 shape = SubResource("shape_5")
@@ -134,10 +134,10 @@ position = Vector2(735.0, 336.0)
 
 [node name="Tiles" type="Node2D" parent="Plat_6"]
 script = ExtResource("tb_script")
-style = 0
+style = 3
 width = 90
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_6"]
 shape = SubResource("shape_6")
@@ -148,10 +148,10 @@ position = Vector2(840.0, 372.0)
 
 [node name="Tiles" type="Node2D" parent="Plat_7"]
 script = ExtResource("tb_script")
-style = 0
+style = 3
 width = 60
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_7"]
 shape = SubResource("shape_7")
@@ -162,10 +162,10 @@ position = Vector2(930.0, 408.0)
 
 [node name="Tiles" type="Node2D" parent="Plat_8"]
 script = ExtResource("tb_script")
-style = 0
+style = 3
 width = 60
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_8"]
 shape = SubResource("shape_8")
@@ -176,7 +176,7 @@ position = Vector2(1175.0, 460.0)
 
 [node name="Tiles" type="Node2D" parent="Ground_9"]
 script = ExtResource("tb_script")
-style = 0
+style = 5
 width = 370
 surface_y = -20
 depth = 48
@@ -189,10 +189,10 @@ position = Vector2(1240.0, 304.0)
 
 [node name="Tiles" type="Node2D" parent="Plat_10"]
 script = ExtResource("tb_script")
-style = 0
+style = 3
 width = 220
 surface_y = -4
-depth = 32
+depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_10"]
 shape = SubResource("shape_10")
