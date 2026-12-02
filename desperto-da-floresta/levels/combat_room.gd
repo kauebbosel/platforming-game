@@ -104,6 +104,13 @@ func _alert_all() -> void:
 			enemy.alert()
 
 
+## Enquanto um pedestal mostra nome e descrição, esconde a mensagem do alto da tela para os dois
+## textos não ficarem um em cima do outro (ela volta quando o Valtair se afasta).
+func _process(_delta: float) -> void:
+	if _is_cleared:
+		_message.visible = not RelicPedestal.any_focused(get_tree())
+
+
 func _physics_process(_delta: float) -> void:
 	if _pending.is_empty() or _is_cleared:
 		return
