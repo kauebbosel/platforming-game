@@ -35,9 +35,9 @@ const GROUND_SHADE: Color = Color(0.0, 0.0, 0.0, 0.28)
 ## Vegetação: de ~100 em ~100 px (com variação). As plantas ficam em cima da superfície;
 ## o musgo fica "colado" no corpo do chão, como na arte de referência.
 const PROP_PATHS: Array[String] = [
-	"res://assets/art/props/Plant.png",
+	"res://assets/art/props/plant.png",
 	"res://assets/art/props/moss-1.png",
-	"res://assets/art/props/Plant.png",
+	"res://assets/art/props/plant.png",
 	"res://assets/art/props/moss-2.png",
 ]
 const PROP_ON_TOP: Array[bool] = [true, false, true, false]

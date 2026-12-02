@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://7b5s5e14yghi" path="res://entities/player/player.gd" id="1_26q78"]
 [ext_resource type="Resource" uid="uid://723psfxn3m3e" path="res://entities/player/player_stats.tres" id="2_we0b7"]
+[ext_resource type="Texture2D" uid="uid://q3y3ly57y57v" path="res://entities/player/based.png" id="3_bwdx1"]
 [ext_resource type="Script" uid="uid://b4101c84uef8o" path="res://components/health_component.gd" id="4_7thud"]
 [ext_resource type="Script" uid="uid://bck7j34xyv288" path="res://components/attack_component.gd" id="5_a1qjk"]
 [ext_resource type="Script" uid="uid://bprjvu4g3lmvd" path="res://components/hitbox.gd" id="6_j3ovn"]
@@ -34,9 +35,6 @@
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(14, 28)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_l48rg"]
-load_path = "res://.godot/imported/based.png-fe1fb87e310975b19721e15eae5c7c6e.ctex"
-
 [sub_resource type="RectangleShape2D" id="hit_shape"]
 size = Vector2(26, 24)
 
@@ -55,7 +53,7 @@ shape = SubResource("body_shape")
 [node name="Visual" type="Node2D" parent="." unique_id=1807725101]
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual" unique_id=2078393505]
-texture = SubResource("CompressedTexture2D_l48rg")
+texture = ExtResource("3_bwdx1")
 offset = Vector2(0, -16)
 
 [node name="Health" type="Node" parent="." unique_id=286975665]
