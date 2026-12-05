@@ -1,13 +1,12 @@
 # entities/enemies/states/charge.gd
 extends EnemyState
 ## Investida da Mula (GDD 6.2.3). Reaproveita as 3 fases do AttackComponent:
-##   STARTUP  = para e se prepara (sprite alaranjado). A direção trava AQUI: o jogador lê
+##   STARTUP  = para e se prepara (a área do golpe enche, ver HitboxFX). A direção trava AQUI: o jogador lê
 ##              para onde ela vai vir e desvia.
 ##   ACTIVE   = avança em linha reta, sem corrigir a direção; a hitbox fica ligada.
 ##   RECOVERY = perde o equilíbrio, parada e acinzentada: a janela para o jogador atacar.
 ## Quem entra aqui é o Chase, via EnemyData.attack_state = "charge".
 
-const TELEGRAPH_COLOR: Color = Color(1.0, 0.45, 0.2)
 const RECOVERY_COLOR: Color = Color(0.7, 0.7, 0.7)
 
 var _dir: int = 1
@@ -55,7 +54,7 @@ func physics_update(delta: float) -> void:
 			enemy.sprite.modulate = RECOVERY_COLOR
 			enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, enemy.data.friction * delta)
 		_:
-			enemy.sprite.modulate = TELEGRAPH_COLOR
+			enemy.sprite.modulate = Color.WHITE
 			enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, enemy.data.friction * delta)
 
 	enemy.attack.update(delta)

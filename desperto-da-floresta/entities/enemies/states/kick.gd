@@ -2,14 +2,13 @@
 extends EnemyState
 ## Coice da Mula (GDD 9.2.2). Quem entra aqui é o Chase, quando o Valtair está colado nela
 ## (EnemyData.kick_range) na mesma altura. Ela vira as costas e chuta para trás:
-##   STARTUP  = preparação curta (sprite alaranjado): o jogador lê e se afasta.
+##   STARTUP  = preparação curta (a área do coice enche, ver HitboxFX): o jogador lê e se afasta.
 ##   ACTIVE   = a hitbox liga ATRÁS dela, do lado do Valtair.
 ##   RECOVERY = parada e acinzentada.
 ## Reaproveita o AttackComponent da Mula trocando o AttackData só durante o coice (o da
 ## investida volta ao sair). Usa o mesmo cooldown de ataque: logo depois da investida ela
 ## não coiceia, então a janela de ataque na recuperação da investida continua segura.
 
-const TELEGRAPH_COLOR: Color = Color(1.0, 0.45, 0.2)
 const RECOVERY_COLOR: Color = Color(0.7, 0.7, 0.7)
 
 ## O AttackData do coice (dano, tempos). Atribuído no Inspetor (mula_kick.tres).
@@ -45,7 +44,7 @@ func physics_update(delta: float) -> void:
 		AttackComponent.State.RECOVERY:
 			enemy.sprite.modulate = RECOVERY_COLOR
 		_:
-			enemy.sprite.modulate = TELEGRAPH_COLOR
+			enemy.sprite.modulate = Color.WHITE
 	enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, enemy.data.friction * delta)
 	enemy.attack.update(delta)
 	enemy.move_and_slide()
