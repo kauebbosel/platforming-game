@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/corpo_seco/corpo_seco.tscn" id="12_cs"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
 [ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
+[ext_resource type="Texture2D" path="res://assets/art/props/portal.png" id="portal_tex"]
 
 [sub_resource type="RectangleShape2D" id="wall_shape"]
 size = Vector2(20, 360)
@@ -107,9 +108,9 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor"]
 shape = SubResource("door_shape")
 
-[node name="Polygon2D" type="Polygon2D" parent="ExitDoor"]
-color = Color(0.95, 0.8, 0.35, 0.9)
-polygon = PackedVector2Array(-13, -22, 13, -22, 13, 22, -13, 22)
+[node name="Sprite2D" type="Sprite2D" parent="ExitDoor"]
+position = Vector2(0, -6)
+texture = ExtResource("portal_tex")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(60, 309)
@@ -135,5 +136,3 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 10
 text = "Sala limpa!"
 horizontal_alignment = 1
-
-

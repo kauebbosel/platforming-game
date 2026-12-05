@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/mapinguari/mapinguari.tscn" id="11_mapi"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
 [ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
+[ext_resource type="Texture2D" path="res://assets/art/props/portal.png" id="portal_tex"]
 
 [sub_resource type="RectangleShape2D" id="wall_shape"]
 size = Vector2(20, 360)
@@ -27,7 +28,7 @@ size = Vector2(312.89, 40)
 [sub_resource type="RectangleShape2D" id="pit_0"]
 size = Vector2(128, 20)
 
-[sub_resource type="RectangleShape2D" id="plat_184.89"]
+[sub_resource type="RectangleShape2D" id="plat_184_89"]
 size = Vector2(184.89, 8)
 
 [node name="CombatRoom" type="Node2D"]
@@ -115,7 +116,7 @@ surface_y = -4
 depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
-shape = SubResource("plat_184.89")
+shape = SubResource("plat_184_89")
 one_way_collision = true
 
 [node name="Vine1" type="Area2D" parent="."]
@@ -143,9 +144,9 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor"]
 shape = SubResource("door_shape")
 
-[node name="Polygon2D" type="Polygon2D" parent="ExitDoor"]
-color = Color(0.95, 0.8, 0.35, 0.9)
-polygon = PackedVector2Array(-13, -22, 13, -22, 13, 22, -13, 22)
+[node name="Sprite2D" type="Sprite2D" parent="ExitDoor"]
+position = Vector2(0, -6)
+texture = ExtResource("portal_tex")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(35.56, 309)
@@ -171,4 +172,3 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 10
 text = "Sala limpa!"
 horizontal_alignment = 1
-

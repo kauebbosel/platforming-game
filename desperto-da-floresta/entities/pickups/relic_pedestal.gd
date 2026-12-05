@@ -13,6 +13,9 @@ const FRAMES: Dictionary = {
 	RelicData.Rarity.RARE: preload("res://assets/art/hud/usar-jogo/moldura-rara.png"),
 }
 
+## O altar de pedra sob a relíquia (58x28; a pedra visível ocupa as linhas 7 a 25).
+const ALTAR: Texture2D = preload("res://assets/art/props/altar_reliquia.png")
+
 var relic: RelicData
 ## Segundos, depois de aparecer, em que o pedestal ainda NÃO aceita o `interact` (fica meio
 ## apagado). Evita pegar a relíquia sem querer, por exemplo ao pular um diálogo apertando [E].
@@ -71,14 +74,15 @@ func _take() -> void:
 
 
 func _build_visuals() -> void:
-	var base: Polygon2D = Polygon2D.new()
-	base.color = Color(0.35, 0.28, 0.2)
-	base.polygon = PackedVector2Array([Vector2(-11, 0), Vector2(11, 0), Vector2(8, -9), Vector2(-8, -9)])
+	# A base da pedra fica na linha 26 do PNG: sobe 12 para ela encostar na origem.
+	var base: Sprite2D = Sprite2D.new()
+	base.texture = ALTAR
+	base.position = Vector2(0, -12)
 	add_child(base)
 
 	# A moldura e o ícone flutuam um pouco, para chamar atenção.
 	var floating: Node2D = Node2D.new()
-	floating.position = Vector2(0, -24)
+	floating.position = Vector2(0, -32)
 	add_child(floating)
 	var frame: Sprite2D = Sprite2D.new()
 	frame.texture = FRAMES[relic.rarity]
@@ -88,8 +92,8 @@ func _build_visuals() -> void:
 		icon.texture = relic.icon
 		floating.add_child(icon)
 	var tween: Tween = floating.create_tween().set_loops()
-	tween.tween_property(floating, "position:y", -26.0, 0.8).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(floating, "position:y", -22.0, 0.8).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(floating, "position:y", -34.0, 0.8).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(floating, "position:y", -30.0, 0.8).set_trans(Tween.TRANS_SINE)
 
 	var shape: CollisionShape2D = CollisionShape2D.new()
 	var rect: RectangleShape2D = RectangleShape2D.new()
@@ -98,12 +102,12 @@ func _build_visuals() -> void:
 	shape.position = Vector2(0, -20)
 	add_child(shape)
 
-	_name_label = _label("[%s] %s" % [InputHint.key_name(&"interact"), relic.display_name], -66.0)
-	_desc_label = _label(relic.description, -56.0)
+	_name_label = _label("[%s] %s" % [InputHint.key_name(&"interact"), relic.display_name], -74.0)
+	_desc_label = _label(relic.description, -64.0)
 	_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name_label.visible = false
 	_desc_label.visible = false
-	_warn_label = _label("", -76.0)
+	_warn_label = _label("", -84.0)
 	_warn_label.visible = false
 
 
@@ -205,4 +209,4 @@ func _update_limit_warning() -> void:
 	_warn_label.text = text
 	_warn_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if StatLimits.preview_is_severe(preview) else Color(1.0, 0.85, 0.4))
 	# As linhas crescem para cima, para não cobrir o nome.
-	_warn_label.position.y = -68.0 - _warn_label.get_line_count() * _warn_label.get_line_height()
+	_warn_label.position.y = -76.0 - _warn_label.get_line_count() * _warn_label.get_line_height()

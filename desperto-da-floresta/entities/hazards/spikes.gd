@@ -25,8 +25,12 @@ const LAUNCH_SPEED: float = -190.0
 ## Inimigo -> instante (s) em que pode levar dano de novo.
 var _enemy_next_hit: Dictionary = {}
 
-const HEIGHT: float = 8.0
-const TOOTH: float = 8.0
+## Altura da área que machuca (px). A arte tem 12; os 2 de cima são só a ponta dos espinhos.
+const HEIGHT: float = 10.0
+const TEXTURE: Texture2D = preload("res://assets/art/props/espinhos.png")
+## A faixa de espinhos ocupa as linhas 61 a 72 do PNG (128 de largura, emenda sem corte ao repetir).
+const STRIP_Y: float = 61.0
+const STRIP_HEIGHT: float = 12.0
 
 
 func _ready() -> void:
@@ -43,14 +47,15 @@ func _ready() -> void:
 	shape.position = Vector2(0.0, -HEIGHT / 2.0)
 	add_child(shape)
 
-	var x: float = -width / 2.0
-	while x < width / 2.0:
-		var tooth: Polygon2D = Polygon2D.new()
-		tooth.color = Color(0.75, 0.72, 0.7)
-		var right: float = minf(x + TOOTH, width / 2.0)
-		tooth.polygon = PackedVector2Array([Vector2(x, 0), Vector2((x + right) / 2.0, -HEIGHT), Vector2(right, 0)])
-		add_child(tooth)
-		x += TOOTH
+	# A faixa se repete na horizontal até cobrir `width`; a base fica na origem.
+	var strip: Sprite2D = Sprite2D.new()
+	strip.texture = TEXTURE
+	strip.centered = false
+	strip.region_enabled = true
+	strip.region_rect = Rect2(0.0, STRIP_Y, width, STRIP_HEIGHT)
+	strip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	strip.position = Vector2(-width / 2.0, -STRIP_HEIGHT)
+	add_child(strip)
 
 
 ## O ponto (global) está em cima ou muito perto destes espinhos? (para não salvar o "ponto seguro" ali)
@@ -96,4 +101,3 @@ func disarm() -> void:
 	set_deferred("monitoring", false)
 	set_physics_process(false)
 	modulate.a = 0.3
-

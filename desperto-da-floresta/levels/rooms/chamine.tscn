@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/cuca/cuca_sentinela.tscn" id="14_sent"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
 [ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
+[ext_resource type="Texture2D" path="res://assets/art/props/portal.png" id="portal_tex"]
 
 [sub_resource type="RectangleShape2D" id="wall_shape"]
 size = Vector2(20, 360)
@@ -27,10 +28,10 @@ size = Vector2(155.68, 40)
 [sub_resource type="RectangleShape2D" id="pit_0"]
 size = Vector2(397.84, 20)
 
-[sub_resource type="RectangleShape2D" id="plat_121.08"]
+[sub_resource type="RectangleShape2D" id="plat_121_08"]
 size = Vector2(121.08, 8)
 
-[sub_resource type="RectangleShape2D" id="plat_155.68"]
+[sub_resource type="RectangleShape2D" id="plat_155_68"]
 size = Vector2(155.68, 8)
 
 [node name="CombatRoom" type="Node2D"]
@@ -118,7 +119,7 @@ surface_y = -4
 depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
-shape = SubResource("plat_155.68")
+shape = SubResource("plat_155_68")
 one_way_collision = true
 
 [node name="Platform2" type="StaticBody2D" parent="."]
@@ -132,7 +133,7 @@ surface_y = -4
 depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2"]
-shape = SubResource("plat_155.68")
+shape = SubResource("plat_155_68")
 one_way_collision = true
 
 [node name="Platform3" type="StaticBody2D" parent="."]
@@ -146,7 +147,7 @@ surface_y = -4
 depth = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform3"]
-shape = SubResource("plat_121.08")
+shape = SubResource("plat_121_08")
 one_way_collision = true
 
 [node name="Vine1" type="Area2D" parent="."]
@@ -184,9 +185,9 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor"]
 shape = SubResource("door_shape")
 
-[node name="Polygon2D" type="Polygon2D" parent="ExitDoor"]
-color = Color(0.95, 0.8, 0.35, 0.9)
-polygon = PackedVector2Array(-13, -22, 13, -22, 13, 22, -13, 22)
+[node name="Sprite2D" type="Sprite2D" parent="ExitDoor"]
+position = Vector2(0, -6)
+texture = ExtResource("portal_tex")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(43.24, 309)
@@ -212,4 +213,3 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 10
 text = "Sala limpa!"
 horizontal_alignment = 1
-

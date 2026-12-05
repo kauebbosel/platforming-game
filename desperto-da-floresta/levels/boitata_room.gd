@@ -22,7 +22,6 @@ signal cleared
 var _boss: Boitata
 var _bar: BossBar
 var _done: bool = false
-var _flames: Array[Polygon2D] = []
 
 
 func _ready() -> void:
@@ -59,31 +58,8 @@ func _on_boss_died() -> void:
 	EventBus.room_exit_requested.emit()
 
 
-func _process(_delta: float) -> void:
-	# Chamas do cenário tremulando.
-	var t: float = Time.get_ticks_msec() / 1000.0
-	for i in _flames.size():
-		_flames[i].scale.y = 0.85 + 0.25 * sin(t * 7.0 + float(i) * 1.7)
-
-
-## Cenário: troncos queimando ao fundo e brasas subindo (tudo provisório, formas simples).
+## Cenário: o fundo em chamas é a imagem da cena (Background/Image); aqui só as brasas subindo.
 func _build_decor() -> void:
-	var trunk_xs: Array[float] = [40.0, 130.0, 245.0, 330.0, 420.0, 520.0, 600.0]
-	for i in trunk_xs.size():
-		var x: float = trunk_xs[i]
-		var height: float = 150.0 + 40.0 * float((i * 37) % 3)
-		var trunk: Polygon2D = Polygon2D.new()
-		trunk.color = Color(0.1, 0.05, 0.04)
-		trunk.z_index = -8
-		trunk.polygon = PackedVector2Array([Vector2(x - 9, 310), Vector2(x + 9, 310), Vector2(x + 6, 310 - height), Vector2(x - 6, 310 - height)])
-		add_child(trunk)
-		var flame: Polygon2D = Polygon2D.new()
-		flame.color = Color(0.95, 0.4, 0.08, 0.85)
-		flame.z_index = -7
-		flame.position = Vector2(x, 310 - height)
-		flame.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(-8, -16), Vector2(-3, -9), Vector2(2, -30), Vector2(8, -12), Vector2(14, 0)])
-		add_child(flame)
-		_flames.append(flame)
 	var embers: CPUParticles2D = CPUParticles2D.new()
 	embers.position = Vector2(320, 340)
 	embers.amount = 40

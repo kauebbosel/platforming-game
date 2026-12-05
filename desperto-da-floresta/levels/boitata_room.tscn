@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://components/camera/camera_rig.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/em_chamas.png" id="bg_img"]
 
 [sub_resource type="RectangleShape2D" id="floor_shape"]
 size = Vector2(640, 40)
@@ -24,16 +24,26 @@ boss_scene = ExtResource("3_boss")
 [node name="Background" type="CanvasLayer" parent="."]
 layer = -10
 
-[node name="Image" type="TextureRect" parent="Background"]
+[node name="Sky" type="ColorRect" parent="Background"]
 mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0.3137, 0.3608, 0.2, 1)
+
+[node name="Image" type="TextureRect" parent="Background"]
+mouse_filter = 2
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -240.0
+grow_horizontal = 2
+grow_vertical = 0
 texture = ExtResource("bg_img")
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 1
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(320, 330)
@@ -100,4 +110,3 @@ mode = 1
 target = NodePath("../Player")
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
-
