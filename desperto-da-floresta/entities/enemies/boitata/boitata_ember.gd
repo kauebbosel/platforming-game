@@ -38,6 +38,7 @@ static func spawn(parent: Node, x: float, top_y: float, floor_y: float, fall_spe
 
 func _ready() -> void:
 	z_index = 15
+	add_to_group(&"hazards")
 	var body: Polygon2D = Polygon2D.new()
 	body.color = Color(1.0, 0.55, 0.12)
 	body.polygon = PackedVector2Array([Vector2(0, -11), Vector2(8, 0), Vector2(0, 11), Vector2(-8, 0)])
@@ -75,3 +76,8 @@ func _physics_process(delta: float) -> void:
 		if burn_time > 0.0:
 			FireZone.spawn(get_parent(), Vector2(global_position.x, floor_y), burn_width, burn_time, burn_damage, _source)
 		queue_free()
+
+
+## Sala vencida (ver Hazards): a brasa some.
+func disarm() -> void:
+	queue_free()

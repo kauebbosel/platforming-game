@@ -1,0 +1,227 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/parkour/parkour_layout.gd" id="1_layout"]
+[ext_resource type="Script" path="res://entities/hazards/vine.gd" id="3_vine"]
+[ext_resource type="Script" path="res://entities/hazards/spikes.gd" id="4_spikes"]
+[ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
+
+[sub_resource type="RectangleShape2D" id="shape_1"]
+size = Vector2(200.0, 40.0)
+
+[sub_resource type="RectangleShape2D" id="shape_2"]
+size = Vector2(60.0, 8.0)
+
+[sub_resource type="RectangleShape2D" id="shape_3"]
+size = Vector2(60.0, 8.0)
+
+[sub_resource type="RectangleShape2D" id="shape_4"]
+size = Vector2(60.0, 8.0)
+
+[sub_resource type="RectangleShape2D" id="shape_5"]
+size = Vector2(60.0, 8.0)
+
+[sub_resource type="RectangleShape2D" id="shape_6"]
+size = Vector2(140.0, 8.0)
+
+[sub_resource type="RectangleShape2D" id="shape_7"]
+size = Vector2(60.0, 8.0)
+
+[sub_resource type="RectangleShape2D" id="shape_8"]
+size = Vector2(60.0, 8.0)
+
+[sub_resource type="RectangleShape2D" id="shape_9"]
+size = Vector2(240.0, 40.0)
+
+[sub_resource type="RectangleShape2D" id="shape_10"]
+size = Vector2(20.0, 960.0)
+
+[sub_resource type="RectangleShape2D" id="shape_11"]
+size = Vector2(20.0, 960.0)
+
+[node name="LayoutD" type="Node2D"]
+script = ExtResource("1_layout")
+bounds = Rect2(0, 0, 1500, 560)
+layout_name = "Ilhas"
+target_time = 30.0
+limit_time = 70.0
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Image" type="TextureRect" parent="Background"]
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("bg_img")
+expand_mode = 1
+stretch_mode = 6
+[node name="Ground_1" type="StaticBody2D" parent="."]
+position = Vector2(100.0, 460)
+
+[node name="Tiles" type="Node2D" parent="Ground_1"]
+script = ExtResource("tb_script")
+style = 5
+width = 200
+surface_y = -20
+depth = 48
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground_1"]
+shape = SubResource("shape_1")
+
+[node name="Plat_2" type="StaticBody2D" parent="."]
+position = Vector2(290.0, 444)
+
+[node name="Tiles" type="Node2D" parent="Plat_2"]
+script = ExtResource("tb_script")
+style = 3
+width = 60
+surface_y = -4
+depth = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_2"]
+shape = SubResource("shape_2")
+one_way_collision = true
+
+[node name="Plat_3" type="StaticBody2D" parent="."]
+position = Vector2(400.0, 408)
+
+[node name="Tiles" type="Node2D" parent="Plat_3"]
+script = ExtResource("tb_script")
+style = 3
+width = 60
+surface_y = -4
+depth = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_3"]
+shape = SubResource("shape_3")
+one_way_collision = true
+
+[node name="Plat_4" type="StaticBody2D" parent="."]
+position = Vector2(560.0, 408)
+
+[node name="Tiles" type="Node2D" parent="Plat_4"]
+script = ExtResource("tb_script")
+style = 3
+width = 60
+surface_y = -4
+depth = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_4"]
+shape = SubResource("shape_4")
+one_way_collision = true
+
+[node name="Plat_5" type="StaticBody2D" parent="."]
+position = Vector2(670.0, 372)
+
+[node name="Tiles" type="Node2D" parent="Plat_5"]
+script = ExtResource("tb_script")
+style = 3
+width = 60
+surface_y = -4
+depth = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_5"]
+shape = SubResource("shape_5")
+one_way_collision = true
+
+[node name="Plat_6" type="StaticBody2D" parent="."]
+position = Vector2(870.0, 372)
+
+[node name="Tiles" type="Node2D" parent="Plat_6"]
+script = ExtResource("tb_script")
+style = 3
+width = 140
+surface_y = -4
+depth = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_6"]
+shape = SubResource("shape_6")
+one_way_collision = true
+
+[node name="Plat_7" type="StaticBody2D" parent="."]
+position = Vector2(1020.0, 336)
+
+[node name="Tiles" type="Node2D" parent="Plat_7"]
+script = ExtResource("tb_script")
+style = 3
+width = 60
+surface_y = -4
+depth = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_7"]
+shape = SubResource("shape_7")
+one_way_collision = true
+
+[node name="Plat_8" type="StaticBody2D" parent="."]
+position = Vector2(1180.0, 336)
+
+[node name="Tiles" type="Node2D" parent="Plat_8"]
+script = ExtResource("tb_script")
+style = 3
+width = 60
+surface_y = -4
+depth = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plat_8"]
+shape = SubResource("shape_8")
+one_way_collision = true
+
+[node name="Ground_9" type="StaticBody2D" parent="."]
+position = Vector2(1380.0, 316)
+
+[node name="Tiles" type="Node2D" parent="Ground_9"]
+script = ExtResource("tb_script")
+style = 5
+width = 240
+surface_y = -20
+depth = 48
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground_9"]
+shape = SubResource("shape_9")
+
+[node name="WallL_10" type="StaticBody2D" parent="."]
+position = Vector2(-10.0, 280.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallL_10"]
+shape = SubResource("shape_10")
+
+[node name="Visual" type="Polygon2D" parent="WallL_10"]
+color = Color(0.1,0.1,0.1,1)
+polygon = PackedVector2Array(-10.0, -480.0, 10.0, -480.0, 10.0, 480.0, -10.0, 480.0)
+
+[node name="WallR_11" type="StaticBody2D" parent="."]
+position = Vector2(1510.0, 280.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallR_11"]
+shape = SubResource("shape_11")
+
+[node name="Visual" type="Polygon2D" parent="WallR_11"]
+color = Color(0.1,0.1,0.1,1)
+polygon = PackedVector2Array(-10.0, -480.0, 10.0, -480.0, 10.0, 480.0, -10.0, 480.0)
+
+[node name="Spikes1" type="Area2D" parent="."]
+position = Vector2(870, 368)
+script = ExtResource("4_spikes")
+width = 40.0
+
+[node name="Spikes2" type="Area2D" parent="."]
+position = Vector2(730, 554)
+script = ExtResource("4_spikes")
+width = 1060.0
+
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(60, 440)
+
+[node name="ChestSpot" type="Marker2D" parent="."]
+position = Vector2(1405, 296)
+
+[node name="PedestalSpot" type="Marker2D" parent="."]
+position = Vector2(1340, 296)
+
+[node name="ExitSpot" type="Marker2D" parent="."]
+position = Vector2(1465, 296)
+

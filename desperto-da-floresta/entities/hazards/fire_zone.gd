@@ -38,6 +38,7 @@ static func spawn(parent: Node, at: Vector2, zone_width: float, zone_lifetime: f
 func _ready() -> void:
 	z_index = 9
 	add_to_group(&"fire_zones")
+	add_to_group(&"hazards")
 	if ResourceLoader.exists(ART):
 		# Com arte: poça de fogo (4 quadros), achatada para ficar baixa como a hitbox.
 		_sprite = Sprite2D.new()
@@ -92,3 +93,8 @@ func _physics_process(delta: float) -> void:
 ## Apaga na hora (o chefe morreu).
 func extinguish() -> void:
 	queue_free()
+
+
+## Sala vencida (ver Hazards): a poça some.
+func disarm() -> void:
+	extinguish()

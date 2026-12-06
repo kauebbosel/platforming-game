@@ -14,6 +14,13 @@ signal cleared
 
 ## Os percursos possíveis (layout_*.tscn). Um é sorteado ao entrar.
 @export var layouts: Array[PackedScene] = []
+## Percursos carregados pelo próprio script, somados aos de `layouts` (sem repetir): assim os novos
+## entram sem mexer na cena. Quem preferir tudo no Inspetor pode arrastá-los para `layouts`.
+const EXTRA_LAYOUTS: Array[PackedScene] = [
+	preload("res://levels/parkour/layout_d.tscn"),
+	preload("res://levels/parkour/layout_e.tscn"),
+	preload("res://levels/parkour/layout_f.tscn"),
+]
 ## Folhas garantidas ao abrir o baú, não importa o tempo. O Parkour paga menos que o combate
 ## (que dá 10 de bônus + as Folhas que os inimigos soltam).
 @export var base_leaves: int = 5
@@ -46,7 +53,7 @@ const START_MOVE_DISTANCE: float = 12.0
 ## Segundos, depois de abrir o baú, em que pedestal e porta ainda não aceitam o [E]
 ## (evita pegar/sair sem querer).
 @export var reward_arm_delay: float = 1.0
-## Para testes: força um percurso (0, 1, 2...). -1 = sorteia.
+## Para testes: força um percurso (0, 1, 2... na ordem de `layouts` e depois os EXTRA). -1 = sorteia.
 @export var forced_layout: int = -1
 
 @onready var _course: Node2D = $Course
@@ -78,9 +85,10 @@ var _timer_label: Label
 func _ready() -> void:
 	MusicManager.play_music(preload("res://soundtrack/Parkour.mp3"))
 
-	assert(not layouts.is_empty(), "ParkourRoom precisa de pelo menos um layout no Inspetor!")
-	var index: int = forced_layout if forced_layout >= 0 else randi() % layouts.size()
-	layout = layouts[index].instantiate() as ParkourLayout
+	var all_layouts: Array[PackedScene] = _all_layouts()
+	assert(not all_layouts.is_empty(), "ParkourRoom precisa de pelo menos um layout no Inspetor!")
+	var index: int = forced_layout if forced_layout >= 0 else _pick_layout(all_layouts.size())
+	layout = all_layouts[mini(index, all_layouts.size() - 1)].instantiate() as ParkourLayout
 	_course.add_child(layout)
 	_bounds = layout.bounds
 
@@ -142,13 +150,6 @@ func _lowest_surface() -> float:
 	return lowest
 
 
-## Enquanto um pedestal mostra nome e descrição, esconde a mensagem do alto da tela para os dois
-## textos não ficarem um em cima do outro (ela volta quando o Valtair se afasta).
-func _process(_delta: float) -> void:
-	if _chest_opened:
-		_message.visible = not RelicPedestal.any_focused(get_tree())
-
-
 func _physics_process(delta: float) -> void:
 	if _player.is_dead():
 		return
@@ -169,10 +170,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		_grounded_time = 0.0
 	if _player.global_position.y > _bounds.end.y + fall_margin:
-		if fall_damage > 0:
-			_player.hurtbox.receive_hit(fall_damage, self, Vector2.ZERO)
-		_time += fall_time_penalty
-		_popup("+%d s" % roundi(fall_time_penalty), Color(1.0, 0.55, 0.45))
+		# Depois do baú o tempo não vale mais: cair só devolve o Valtair ao ponto seguro.
+		if not _chest_opened:
+			if fall_damage > 0:
+				_player.hurtbox.receive_hit(fall_damage, self, Vector2.ZERO)
+			_time += fall_time_penalty
+			_popup("+%d s" % roundi(fall_time_penalty), Color(1.0, 0.55, 0.45))
 		_respawn()
 
 
@@ -201,6 +204,9 @@ func _respawn() -> void:
 
 func _on_chest_opened() -> void:
 	_chest_opened = true
+	# Com o percurso vencido, os espinhos ficam inofensivos (nada interrompe a escolha da relíquia).
+	# Quem cair no vazio continua sendo devolvido ao ponto seguro (ver _physics_process).
+	Hazards.disarm_all(self)
 	_update_timer_label()
 	_reward_ready_ms = Time.get_ticks_msec() + int(reward_arm_delay * 1000.0)
 
@@ -312,3 +318,38 @@ func _popup(text: String, color: Color) -> void:
 	tween.tween_property(label, "position:y", label.position.y - 18.0, 0.9)
 	tween.tween_property(label, "modulate:a", 0.0, 0.9)
 	tween.chain().tween_callback(label.queue_free)
+
+
+## Os de `layouts` (Inspetor) mais os EXTRA_LAYOUTS que ainda não estiverem lá.
+func _all_layouts() -> Array[PackedScene]:
+	var out: Array[PackedScene] = []
+	out.assign(layouts)
+	for extra in EXTRA_LAYOUTS:
+		var already: bool = false
+		for scene in out:
+			if scene.resource_path == extra.resource_path:
+				already = true
+		if not already:
+			out.append(extra)
+	return out
+
+
+## Sorteia um percurso que AINDA NÃO saiu nesta run: só volta a repetir depois que todos saíram, e
+## nunca o último de imediato. Fora de uma run (sala aberta direto, com F6) é um sorteio simples.
+func _pick_layout(count: int) -> int:
+	if not RunState.run_active or count <= 1:
+		return randi() % maxi(1, count)
+	var seen: Array[int] = RunState.parkour_seen
+	var options: Array[int] = []
+	for i in count:
+		if not seen.has(i):
+			options.append(i)
+	if options.is_empty():
+		var last: int = seen.back() if not seen.is_empty() else -1
+		seen.clear()
+		for i in count:
+			if i != last:
+				options.append(i)
+	var index: int = options[randi() % options.size()]
+	seen.append(index)
+	return index

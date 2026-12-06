@@ -46,6 +46,9 @@ var elite_slot: int = 0
 var room_modifier: int = 0
 ## Sala de combate sorteada para o nó atual (id de CombatRooms). O SceneManager preenche.
 var combat_room: StringName = &"clareira"
+## Percursos de parkour (índices) que já saíram nesta run: a ParkourRoom não repete um percurso
+## até todos terem saído. Zerado a cada run nova.
+var parkour_seen: Array[int] = []
 
 
 func _ready() -> void:
@@ -174,6 +177,7 @@ func reset() -> void:
 	elite_slot = 0
 	room_modifier = 0
 	combat_room = &"clareira"
+	parkour_seen.clear()
 
 
 func begin_room() -> void:

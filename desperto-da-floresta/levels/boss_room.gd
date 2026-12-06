@@ -89,6 +89,7 @@ func _on_boss_died() -> void:
 	if _is_cleared:
 		return
 	_is_cleared = true
+	Hazards.disarm_all(self)  # nada interrompe a escolha da relíquia
 	await get_tree().create_timer(victory_delay).timeout
 	await DialogueBox.play(self, Dialogues.CURUPIRA_VITORIA)
 	_give_rewards()
@@ -179,4 +180,3 @@ func _on_exit_body_entered(body: Node2D) -> void:
 func _on_exit_body_exited(body: Node2D) -> void:
 	if body.is_in_group(&"player"):
 		_player_at_exit = false
-

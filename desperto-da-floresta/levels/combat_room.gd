@@ -144,13 +144,6 @@ func _alert_all() -> void:
 			enemy.alert()
 
 
-## Enquanto um pedestal mostra nome e descrição, esconde a mensagem do alto da tela para os dois
-## textos não ficarem um em cima do outro (ela volta quando o Valtair se afasta).
-func _process(_delta: float) -> void:
-	if _is_cleared:
-		_message.visible = not RelicPedestal.any_focused(get_tree())
-
-
 func _physics_process(delta: float) -> void:
 	if _grace_active:
 		_update_grace(delta)
@@ -273,10 +266,8 @@ func _clear() -> void:
 	elif offered == 1:
 		_message.text += "\nUma relíquia apareceu: [%s] sobre ela para pegar" % key
 	_message.visible = true
-	# Hazards de cena (espinhos) ficam inofensivos com a sala limpa.
-	for hazard in get_tree().get_nodes_in_group(&"hazards"):
-		if is_ancestor_of(hazard) and hazard.has_method("disarm"):
-			hazard.call("disarm")
+	# Hazards de cena (espinhos, brasas, poças de fogo) ficam inofensivos com a sala limpa.
+	Hazards.disarm_all(self)
 	cleared.emit()
 
 
