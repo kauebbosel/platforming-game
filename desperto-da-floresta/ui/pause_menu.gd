@@ -294,7 +294,7 @@ func _refresh() -> void:
 		_buttons[i].set_text_color(Color(1.0, 0.95, 0.75) if selected else Color(0.8, 0.75, 0.65))
 	var menu_index: int = _actions.find(&"menu")
 	if menu_index >= 0:
-		_buttons[menu_index].text = "Confirmar?" if _confirming else "Menu principal"
+		_buttons[menu_index].text = "Confirmar?" if _confirming else "Abandonar"
 	_button_cursor.visible = _area == Area.BUTTONS
 	if _area == Area.BUTTONS:
 		_button_cursor.position = _buttons[_button_index].position + Vector2(-12.0, (BUTTON_SIZE.y - _button_cursor.size.y) / 2.0)
@@ -533,7 +533,7 @@ func _build() -> void:
 	root.add_child(_stat_leaves)
 
 	# Botões e cursor.
-	var labels: Array[String] = ["Continuar", "Controles", "Menu principal"]
+	var labels: Array[String] = ["Continuar", "Controles", "Abandonar"]
 	_actions = [&"continue", &"controls", &"menu"]
 	if not OS.has_feature("web"):
 		labels.append("Sair")

@@ -25,6 +25,7 @@ var _current_kind: int = -1
 
 
 func _ready() -> void:
+	add_child(UiTheme.new())  # fonte de pixel e ajuste dos textos da interface (ver UiTheme)
 	InputSetup.apply_controls()  # pulo só no Espaço; W/S sobem e descem (GDD seção 4)
 	EventBus.player_death_finished.connect(_on_player_death_finished)
 	EventBus.room_exit_requested.connect(_on_room_exit_requested)

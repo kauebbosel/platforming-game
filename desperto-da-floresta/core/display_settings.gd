@@ -72,7 +72,7 @@ static func size_label() -> String:
 	var scale: int = resolved_scale()
 	var size_text: String = "%dx%d" % [BASE_SIZE.x * scale, BASE_SIZE.y * scale]
 	if window_scale == 0:
-		return "Automático (%s)" % size_text
+		return "Auto (%s)" % size_text
 	return "%dx (%s)" % [scale, size_text]
 
 

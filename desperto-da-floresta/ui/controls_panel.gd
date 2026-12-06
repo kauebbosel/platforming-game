@@ -231,15 +231,15 @@ func _build_strip(board: Control) -> void:
 
 		var name_label: Label = _label(command["label"], 8, Color(0.96, 0.84, 0.62))
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name_label.position = Vector2(x + 2.0, 30.0)
-		name_label.size = Vector2(column_width - 4.0, 34.0)
+		name_label.position = Vector2(x, 29.0)  # coluna inteira: a fonte de pixel é mais larga
+		name_label.size = Vector2(column_width, 34.0)
 		panel.add_child(name_label)
 
 		var caps: Array[String] = keys_of(command)
 		var cap_widths: Array[float] = []
 		var total: float = 0.0
 		for text in caps:
-			cap_widths.append(maxf(14.0, text.length() * 5.0 + 8.0))
+			cap_widths.append(maxf(14.0, text.length() * 6.0 + 8.0))
 			total += cap_widths[-1]
 		total += 3.0 * (caps.size() - 1)
 		var cap_x: float = x + (column_width - total) / 2.0

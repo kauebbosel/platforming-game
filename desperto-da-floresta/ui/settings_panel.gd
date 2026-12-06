@@ -18,7 +18,7 @@ const ROWS: Array[Dictionary] = [
 	{ "id": &"mode", "label": "Modo de tela" },
 	{ "id": &"size", "label": "Tamanho da janela" },
 	{ "id": &"pixels", "label": "Escala da imagem" },
-	{ "id": &"vsync", "label": "Sincronia vertical (VSync)" },
+	{ "id": &"vsync", "label": "VSync" },
 	{ "id": &"back", "label": "Voltar" },
 ]
 
@@ -118,7 +118,7 @@ func _value_text(id: StringName) -> String:
 		&"size":
 			return DisplaySettings.size_label()
 		&"pixels":
-			return "Nítida (pixels inteiros)" if DisplaySettings.integer_scale else "Preencher a tela"
+			return "Nítida" if DisplaySettings.integer_scale else "Preencher"
 		&"vsync":
 			return "Ligada" if DisplaySettings.vsync else "Desligada"
 	return ""
