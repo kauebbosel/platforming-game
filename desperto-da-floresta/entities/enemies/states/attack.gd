@@ -2,9 +2,8 @@
 extends EnemyState
 ## Garra (1 golpe) ou arranhão duplo (2 golpes com intervalo para o jogador esquivar).
 ## O AttackComponent é dono do tempo e do dano de cada golpe (AttackData da cena).
-## A preparação (startup) fica visível: o sprite fica amarelado até o golpe sair.
-
-const TELEGRAPH_COLOR: Color = Color(1.0, 0.85, 0.3)
+## A preparação (startup) fica visível: o AttackComponent mostra a área do golpe enchendo até ele
+## sair (HitboxFX).
 
 enum Phase { SWING, GAP }
 
@@ -32,8 +31,6 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.SWING:
 			enemy.attack.update(delta)
-			var preparing: bool = enemy.attack.state == AttackComponent.State.STARTUP
-			enemy.sprite.modulate = TELEGRAPH_COLOR if preparing else Color.WHITE
 			if not enemy.attack.is_attacking():
 				_hits_left -= 1
 				if _hits_left > 0:

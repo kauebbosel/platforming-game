@@ -7,9 +7,12 @@ extends Area2D
 
 signal opened
 
+const CLOSED: Texture2D = preload("res://assets/art/props/bau.png")
+const OPEN: Texture2D = preload("res://assets/art/props/bau_aberto.png")
+
 var _near: bool = false
 var _opened: bool = false
-var _lid: Polygon2D
+var _sprite: Sprite2D
 var _hint: Label
 
 
@@ -26,18 +29,11 @@ func _ready() -> void:
 	shape.position = Vector2(0, -14)
 	add_child(shape)
 
-	var body: Polygon2D = Polygon2D.new()
-	body.color = Color(0.5, 0.3, 0.15)
-	body.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(14, -12), Vector2(-14, -12)])
-	add_child(body)
-	_lid = Polygon2D.new()
-	_lid.color = Color(0.65, 0.4, 0.2)
-	_lid.polygon = PackedVector2Array([Vector2(-15, -12), Vector2(15, -12), Vector2(15, -18), Vector2(-15, -18)])
-	add_child(_lid)
-	var lock: Polygon2D = Polygon2D.new()
-	lock.color = Color(0.95, 0.8, 0.3)
-	lock.polygon = PackedVector2Array([Vector2(-2, -10), Vector2(2, -10), Vector2(2, -15), Vector2(-2, -15)])
-	add_child(lock)
+	# Os dois PNGs têm 28x28 com a base do baú na linha 26: sobe 12 para a base ficar na origem.
+	_sprite = Sprite2D.new()
+	_sprite.texture = CLOSED
+	_sprite.position = Vector2(0, -12)
+	add_child(_sprite)
 
 	_hint = Label.new()
 	_hint.text = "[%s] Abrir" % InputHint.key_name(&"interact")
@@ -57,8 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _near and not _opened and event.is_action_pressed(&"interact"):
 		_opened = true
 		_hint.visible = false
-		_lid.polygon = PackedVector2Array([Vector2(-15, -12), Vector2(15, -12), Vector2(15, -26), Vector2(-15, -26)])
-		_lid.color = Color(0.4, 0.25, 0.12)
+		_sprite.texture = OPEN
 		opened.emit()
 
 

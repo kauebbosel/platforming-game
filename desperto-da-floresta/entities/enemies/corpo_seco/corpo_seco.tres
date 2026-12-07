@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dhq2okp5n5lkt"]
+
+[ext_resource type="Script" uid="uid://bqonvx1qr5n64" path="res://data/enemy_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/art/anim/corpo_seco_explode.png" id="2_boom"]
+
+[resource]
+script = ExtResource("1_data")
+max_health = 12
+move_speed = 55.0
+detect_range = 200.0
+attack_range = 34.0
+attack_cooldown = 1.4
+double_scratch_chance = 0.0
+leaves_max = 2
+knockback_scale = 0.8
+can_be_elite = false
+explodes_on_death = true
+explosion_delay = 1.0
+explosion_radius = 40.0
+explosion_damage = 8
+explosion_knockback = Vector2(180, -120)
+explosion_sheet = ExtResource("2_boom")
+explosion_hframes = 23
+explosion_hold_frames = 2
+explosion_fps = 24.0
+explosion_sprite_shift = Vector2(-1, -19)
+explosion_feet_below_center = 19.0

@@ -55,6 +55,7 @@ func _ready() -> void:
 	_spawn_boss()
 	await DialogueBox.play(self, Dialogues.CURUPIRA_ANTES)
 
+	MusicManager.play_music(preload("res://soundtrack/Curupira.mp3"))
 
 func is_cleared() -> bool:
 	return _is_cleared
@@ -88,6 +89,7 @@ func _on_boss_died() -> void:
 	if _is_cleared:
 		return
 	_is_cleared = true
+	Hazards.disarm_all(self)  # nada interrompe a escolha da relíquia
 	await get_tree().create_timer(victory_delay).timeout
 	await DialogueBox.play(self, Dialogues.CURUPIRA_VITORIA)
 	_give_rewards()
@@ -140,6 +142,13 @@ func _spawn_relic_choices() -> int:
 					other.queue_free()
 		)
 	return count
+
+
+## Enquanto um pedestal mostra nome e descrição, esconde a mensagem do alto da tela para os dois
+## textos não ficarem um em cima do outro (ela volta quando o Valtair se afasta).
+func _process(_delta: float) -> void:
+	if _is_cleared:
+		_message.visible = not RelicPedestal.any_focused(get_tree())
 
 
 func _unhandled_input(event: InputEvent) -> void:

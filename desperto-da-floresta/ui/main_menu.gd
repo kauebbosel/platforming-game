@@ -17,11 +17,14 @@ var _selected: int = 0
 var _cursor: TextureRect
 var _opened_ms: int = 0
 var _busy: bool = false
+var _controls: ControlsPanel
+var _settings: SettingsPanel
 var _style_normal: StyleBox
 var _style_selected: StyleBox
 
 
 func _ready() -> void:
+	DisplaySettings.apply_saved_once()  # tamanho da janela / tela cheia salvos (uma vez por execução)
 	_opened_ms = Time.get_ticks_msec()
 	_style_normal = _make_style(BUTTON_ART, Color(0.30, 0.20, 0.14))
 	_style_selected = _make_style(BUTTON_SELECTED_ART, Color(0.62, 0.40, 0.20))
@@ -30,9 +33,12 @@ func _ready() -> void:
 	# O cursor só pode ser posicionado depois que o layout calcula o tamanho dos botões.
 	await get_tree().process_frame
 	_place_cursor()
+	MusicManager.play_music(preload("res://soundtrack/Menu_principal.mp3"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if (_controls != null and _controls.visible) or (_settings != null and _settings.visible):
+		return  # as telas de controles e de opções tratam o input
 	if _busy or Time.get_ticks_msec() - _opened_ms < INPUT_LOCK_MS:
 		return
 	if event.is_action_pressed(&"ui_up") or _is_key(event, KEY_W):
@@ -48,13 +54,28 @@ func _is_key(event: InputEvent, keycode: Key) -> bool:
 
 
 func _on_play() -> void:
+	_play_click_sfx()
 	if _busy:
 		return
 	_busy = true
 	SceneManager.start_run()
 
 
+func _on_controls() -> void:
+	_play_click_sfx()
+	if _busy:
+		return
+	_controls.open()
+
+
+func _on_settings() -> void:
+	if _busy:
+		return
+	_settings.open()
+
+
 func _on_quit() -> void:
+	_play_click_sfx()
 	if _busy:
 		return
 	_busy = true
@@ -129,14 +150,27 @@ func _build() -> void:
 	column.add_child(spacer)
 
 	_add_button("Jogar", _on_play, column)
+	_add_button("Controles", _on_controls, column)
+	_add_button("Opções", _on_settings, column)
 	if not OS.has_feature("web"):
 		_add_button("Sair", _on_quit, column)
+	# Resumo das teclas, para quem joga pela primeira vez já ver sem abrir nada.
+	var legend_spacer: Control = Control.new()
+	legend_spacer.custom_minimum_size = Vector2(0, 14)
+	column.add_child(legend_spacer)
+	column.add_child(_label(ControlsPanel.legend(), 8, Color(0.65, 0.62, 0.55)))
 
 	if ResourceLoader.exists(CURSOR_ART):
 		_cursor = TextureRect.new()
 		_cursor.texture = load(CURSOR_ART)
 		_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_cursor)
+
+	# Por último: fica por cima de tudo e recebe o input primeiro.
+	_controls = ControlsPanel.new()
+	add_child(_controls)
+	_settings = SettingsPanel.new()
+	add_child(_settings)
 
 
 func _label(text: String, size: int, color: Color) -> Label:
@@ -148,3 +182,15 @@ func _label(text: String, size: int, color: Color) -> Label:
 	label.add_theme_constant_override("outline_size", 3)
 	label.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.1))
 	return label
+
+
+
+func _play_click_sfx() -> void:
+	var sfx = AudioStreamPlayer.new()
+	sfx.stream = $ClickSFX.stream
+	sfx.volume_db = -5.0
+	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	get_tree().root.add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()

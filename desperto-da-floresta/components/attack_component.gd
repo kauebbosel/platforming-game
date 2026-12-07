@@ -22,12 +22,16 @@ enum State { IDLE, STARTUP, ACTIVE, RECOVERY }
 @export var timer_driven: bool = true
 ## Efeito visual do golpe (ex.: o nó SlashFX). Fica escondido e só aparece na fase ACTIVE.
 @export var vfx: CanvasItem
+## Mostra a ÁREA da hitbox (aviso na preparação, flash no golpe, contorno até acabar) quando ela
+## é de inimigo. Veja HitboxFX. Desmarque num golpe que já tenha animação própria.
+@export var show_area_fx: bool = true
 
 @onready var body: CharacterBody2D = get_parent() as CharacterBody2D
 @onready var hitbox: Hitbox = $Hitbox as Hitbox
 
 var state: State = State.IDLE
 var _timer: float = 0.0
+var _area_fx: HitboxFX
 
 
 ## Multiplicadores do dono (relíquias do Valtair). Os inimigos ficam em 1.0.
@@ -43,8 +47,19 @@ func _ready() -> void:
 	hitbox.source = body
 	hitbox.damage = roundi(attack_data.damage * damage_multiplier)
 	hitbox.knockback = attack_data.knockback
-	hitbox.hit_landed.connect(func(h: Hurtbox) -> void: hit_landed.emit(h))
+	hitbox.hit_landed.connect(func(h: Hurtbox) -> void:
+		hit_landed.emit(h)
+		# Peso no impacto: só nos golpes do Valtair (HitStop.ENABLED liga/desliga).
+		if body is Player:
+			HitStop.trigger(get_tree(), attack_data.hitstop_frames / 60.0)
+	)
 	_set_vfx_visible(false)
+	if show_area_fx and hitbox.team == &"enemy" and body.get_parent() != null:
+		_area_fx = HitboxFX.attach(hitbox, body.get_parent())
+		attack_started.connect(_on_fx_attack_started)
+		active_started.connect(_area_fx.flash)
+		active_ended.connect(_area_fx.fade)
+		attack_finished.connect(_area_fx.clear)
 
 
 func is_attacking() -> bool:
@@ -91,7 +106,8 @@ func enter_active() -> void:
 	state = State.ACTIVE
 	_timer = attack_data.active_time()
 	var extra: float = dynamic_damage_mult.call() if dynamic_damage_mult.is_valid() else 1.0
-	hitbox.damage = roundi(attack_data.damage * damage_multiplier * extra)
+	# Teto de segurança no multiplicador TOTAL (permanente x condicionais).
+	hitbox.damage = roundi(attack_data.damage * minf(damage_multiplier * extra, StatLimits.MAX_HIT_DAMAGE_MULT))
 	hitbox.knockback = attack_data.knockback
 	hitbox.activate()
 	_set_vfx_visible(true)
@@ -116,3 +132,10 @@ func finish() -> void:
 func _set_vfx_visible(value: bool) -> void:
 	if vfx != null:
 		vfx.visible = value
+
+
+## Preparação: o aviso dura o tempo do startup (golpes sem startup, como o pouso do Curupira,
+## só mostram o flash; o aviso deles vem de quem avisa antes, ver o estado Slam).
+func _on_fx_attack_started() -> void:
+	if attack_data.startup_frames > 0:
+		_area_fx.begin_fuse(attack_data.startup_time() / maxf(0.01, speed_multiplier))

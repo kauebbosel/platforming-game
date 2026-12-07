@@ -73,6 +73,30 @@ extends Resource
 ## Tempo parado antes de sumir.
 @export var death_linger: float = 0.6
 
+@export_group("Explosão ao morrer")
+## Ao morrer, o corpo fica parado com um aviso (círculo + pisca) e EXPLODE depois de
+## `explosion_delay` segundos, machucando o Valtair se ele estiver dentro do círculo.
+## Com isto ligado, `death_linger` não é usado (o corpo some quando a animação acaba).
+@export var explodes_on_death: bool = false
+@export var explosion_delay: float = 1.0
+## Raio (px) do aviso e da área de dano: o círculo mostrado é exatamente a área que machuca.
+@export var explosion_radius: float = 40.0
+@export var explosion_damage: int = 8
+## Para quem está à direita do centro; o X é espelhado para quem está à esquerda.
+@export var explosion_knockback: Vector2 = Vector2(180.0, -120.0)
+## Spritesheet do corpo se desfazendo (quadros lado a lado, uma linha). Sem textura, o corpo só
+## some na explosão. Os primeiros `explosion_hold_frames` quadros ficam em loop durante o aviso;
+## os demais tocam, uma vez, a `explosion_fps`, quando estoura.
+@export var explosion_sheet: Texture2D
+@export var explosion_hframes: int = 1
+@export var explosion_hold_frames: int = 1
+@export var explosion_fps: float = 24.0
+## Desloca o sprite para os pés caírem na origem do inimigo (o X é espelhado com o flip).
+@export var explosion_sprite_shift: Vector2 = Vector2.ZERO
+## Altura (px) entre o centro da célula do sprite e os pés: a "inchada" do aviso cresce a partir
+## do centro, e isto mantém os pés no chão.
+@export var explosion_feet_below_center: float = 0.0
+
 @export_group("Dano")
 ## O dano deste inimigo é de FOGO (a Escama do Boitatá reduz).
 @export var deals_fire: bool = false
@@ -89,3 +113,20 @@ extends Resource
 @export_group("Sementes")
 @export var seed_count: int = 3
 @export var seed_spread_degrees: float = 14.0
+
+@export_group("Coice")
+## Distância horizontal (px) em que o inimigo usa o coice em vez do ataque normal: o Valtair colado
+## nele, na mesma altura. 0 = não tem coice (só a Mula tem).
+@export var kick_range: float = 0.0
+## Nome do estado do coice (tem de existir um nó com esse nome no StateMachine).
+@export var kick_state: StringName = &"kick"
+
+@export_group("Âncora")
+## Voador sentinela: com valor > 0 ele fica de guarda perto de onde nasceu (até este raio na
+## horizontal, na altura em que nasceu) em vez de perseguir o Valtair. 0 = persegue (a Cuca comum).
+@export var anchor_radius: float = 0.0
+
+@export_group("Elite")
+## Pode virar elite (receber um afixo)? Desmarque nos que já têm identidade própria (o Mapinguari,
+## que não recua) ou são fracos de propósito (o Corpo Seco, feito para hordas).
+@export var can_be_elite: bool = true

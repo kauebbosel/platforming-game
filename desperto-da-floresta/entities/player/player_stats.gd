@@ -16,12 +16,20 @@ extends Resource
 @export_group("Assistências de Jogabilidade (Game Feel)")
 @export var coyote_time: float = 0.10
 @export var jump_buffer: float = 0.10
+## Ledge snap: se o Valtair está subindo/no ápice do pulo, segurando [W]/[Espaço], e os pés ficaram
+## até esta altura (px) ABAIXO do topo de uma plataforma, ele é puxado para cima dela. 0 = desliga.
+@export var ledge_snap_height: float = 16.0
+## O snap só vale quando a subida já está lenta (perto do ápice): velocidade de subida máxima (px/s).
+@export var ledge_snap_max_rise_speed: float = 120.0
 
 @export var fall_gravity_multiplier: float = 1.0
 
 @export_group("Dash")
 @export var dash_distance: float = 96.0
 @export var dash_duration: float = 0.20
+## I-frames do dash: segundos de invulnerabilidade desde o início dele. 0 = desligado. Não passa
+## de dash_duration (acaba junto com o dash).
+@export_range(0.0, 0.5, 0.01, "suffix:s") var dash_iframes: float = 0.20
 ## Conta desde o início do dash (inclui a duração dele).
 @export var dash_cooldown: float = 0.6
 @export var max_air_dashes: int = 1
@@ -51,8 +59,10 @@ extends Resource
 @export var post_dash_damage_mult: float = 1.0
 ## Dano dos golpes corpo a corpo dados no ar (Garras do Gavião).
 @export var air_damage_mult: float = 1.0
-## Dano (golpe e bodoque) quando a vida está baixa, abaixo de 35% (Dente de Piranha).
+## Dano (golpe e bodoque) quando a vida está baixa (Dente de Piranha).
 @export var low_health_damage_mult: float = 1.0
+## "Vida baixa" = vida atual até esta fração da vida máxima (0.35 = 35%). Ajuste aqui.
+@export_range(0.05, 1.0, 0.05) var low_health_threshold: float = 0.35
 ## Vida recuperada ao concluir um combate (Flor da Vitória-Régia).
 @export var heal_on_clear: int = 0
 ## Dano devolvido a quem machuca o Valtair (Espinhos da Floresta).

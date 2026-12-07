@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://decf731yo5sln"]
 
-[ext_resource type="Script" path="res://ui/main_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bbm0b3e0t85it" path="res://ui/main_menu.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://pywklvkpxrt4" path="res://assets/sfx/menu.mp3" id="2_0dkrt"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=388876570]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,3 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+
+[node name="ClickSFX" type="AudioStreamPlayer2D" parent="." unique_id=308107907]
+stream = ExtResource("2_0dkrt")
+volume_db = -5.0

@@ -25,6 +25,7 @@ var _current_kind: int = -1
 
 
 func _ready() -> void:
+	add_child(UiTheme.new())  # fonte de pixel e ajuste dos textos da interface (ver UiTheme)
 	InputSetup.apply_controls()  # pulo só no Espaço; W/S sobem e descem (GDD seção 4)
 	EventBus.player_death_finished.connect(_on_player_death_finished)
 	EventBus.room_exit_requested.connect(_on_room_exit_requested)
@@ -34,6 +35,9 @@ func _ready() -> void:
 func start_run() -> void:
 	_current_kind = -1
 	RunState.start_run()
+	# Sorteia a semente do mapa desta run (ou usa a forçada, para testes).
+	RunState.map_seed = MapLayout.DEBUG_FORCED_SEED if MapLayout.DEBUG_FORCED_SEED != 0 else randi_range(100000, 999999)
+	print("[Run] semente do mapa: %d" % RunState.map_seed)
 	await go_to_map()
 	# Introdução de cada partida (GDD 7.1): poema pulável por cima do mapa.
 	if _map != null:
@@ -41,6 +45,10 @@ func start_run() -> void:
 
 
 func go_to_map() -> void:
+	# O mapa precisa estar sorteado ANTES de a cena do mapa ler o MapLayout. É idempotente:
+	# a mesma semente sempre dá o mesmo mapa, então chamar a cada volta ao mapa é seguro.
+	if RunState.run_active:
+		MapLayout.generate(RunState.map_seed)
 	get_tree().change_scene_to_file(MAP_SCENE)
 	await get_tree().scene_changed
 	_map = get_tree().current_scene as MapScreen
@@ -128,9 +136,22 @@ func _on_room_exit_requested() -> void:
 func _on_map_node_chosen(id: String, kind: int) -> void:
 	_current_kind = kind
 	RunState.map_progress = _map.export_progress()
+	# Elite: qual afixo e qual inimigo da sala vira o elite (-1 = sala comum).
+	RunState.elite_affix = -1
+	# Ambiente da sala de combate (RoomModifier): sorteado pelo mapa, campo "env" do nó.
+	RunState.room_modifier = RoomModifier.Id.NONE
+	RunState.combat_room = CombatRooms.DEFAULT
+	if kind == MapLayout.Kind.COMBATE or kind == MapLayout.Kind.MINIBOSS:
+		RunState.room_modifier = int(MapLayout.NODES.get(id, {}).get("env", RoomModifier.Id.NONE))
+		# Sala de combate sorteada pelo mapa (campo "room"); o elite usa a Clareira.
+		RunState.combat_room = StringName(MapLayout.NODES.get(id, {}).get("room", CombatRooms.DEFAULT))
+	if kind == MapLayout.Kind.MINIBOSS:
+		var info: Dictionary = MapLayout.NODES.get(id, {})
+		RunState.elite_affix = int(info.get("affix", -1))
+		RunState.elite_slot = int(info.get("elite_slot", 0))
 	match kind:
-		MapLayout.Kind.COMBATE:
-			enter_room(COMBAT_ROOM_SCENE)
+		MapLayout.Kind.COMBATE, MapLayout.Kind.MINIBOSS:  # o elite usa a mesma sala de combate
+			enter_room(CombatRooms.scene_of(RunState.combat_room))
 		MapLayout.Kind.DESCANSO:
 			enter_room(REST_SITE_SCENE)
 		MapLayout.Kind.MERCADORA:

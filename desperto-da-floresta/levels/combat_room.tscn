@@ -1,13 +1,17 @@
 [gd_scene format=3 uid="uid://rmplsf8673b5"]
 
-[ext_resource type="Script" uid="uid://dvrih7ayya7o" path="res://levels/combat_room.gd" id="1_room"]
+[ext_resource type="Script" uid="uid://bb55dcipv5iix" path="res://levels/combat_room.gd" id="1_room"]
 [ext_resource type="PackedScene" uid="uid://cl1nmi42voduh" path="res://entities/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://dvvd50pufdawb" path="res://entities/enemies/mula/mula.tscn" id="2_s7v03"]
 [ext_resource type="Script" uid="uid://b77sw0t2k7ijp" path="res://levels/enemy_spawn.gd" id="3_v84g5"]
 [ext_resource type="Script" uid="uid://ce0fu2nsbfacq" path="res://components/camera/camera_rig.gd" id="4_cam"]
 [ext_resource type="PackedScene" uid="uid://cgv1iq8h8ewvm" path="res://entities/enemies/cuca/cuca.tscn" id="4_gsrqe"]
+[ext_resource type="PackedScene" path="res://entities/enemies/corpo_seco/corpo_seco.tscn" id="5_a8cv7"]
 [ext_resource type="PackedScene" uid="uid://b7ucwvm8012bi" path="res://entities/enemies/mapinguari/mapinguari.tscn" id="5_fcpnw"]
 [ext_resource type="PackedScene" uid="uid://d1xit5n6l7024" path="res://ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://levels/tile_block.gd" id="tb_script"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/bg_forest.png" id="bg_img"]
+[ext_resource type="Texture2D" path="res://assets/art/props/portal.png" id="portal_tex"]
 
 [sub_resource type="RectangleShape2D" id="floor_shape"]
 size = Vector2(640, 40)
@@ -25,21 +29,32 @@ size = Vector2(26, 44)
 script = ExtResource("1_room")
 enemy_scene = ExtResource("5_fcpnw")
 
-[node name="Background" type="ColorRect" parent="." unique_id=1212674268]
-z_index = -10
-offset_right = 640.0
-offset_bottom = 360.0
-color = Color(0.08, 0.16, 0.12, 1)
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Image" type="TextureRect" parent="Background"]
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("bg_img")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Floor" type="StaticBody2D" parent="." unique_id=2071617872]
 position = Vector2(320, 330)
 
+[node name="Tiles" type="Node2D" parent="Floor"]
+script = ExtResource("tb_script")
+style = 5
+width = 640
+surface_y = -20
+depth = 48
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=1726459150]
 shape = SubResource("floor_shape")
-
-[node name="Polygon2D" type="Polygon2D" parent="Floor" unique_id=77940603]
-color = Color(0.25, 0.2, 0.15, 1)
-polygon = PackedVector2Array(-320, -20, 320, -20, 320, 20, -320, 20)
 
 [node name="WallLeft" type="StaticBody2D" parent="." unique_id=48604911]
 position = Vector2(-10, 180)
@@ -56,13 +71,16 @@ shape = SubResource("wall_shape")
 [node name="Platform" type="StaticBody2D" parent="." unique_id=1597290055]
 position = Vector2(300, 255)
 
+[node name="Tiles" type="Node2D" parent="Platform"]
+script = ExtResource("tb_script")
+style = 3
+width = 100
+surface_y = -4
+depth = 16
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform" unique_id=1965798012]
 shape = SubResource("platform_shape")
 one_way_collision = true
-
-[node name="Polygon2D" type="Polygon2D" parent="Platform" unique_id=163683347]
-color = Color(0.35, 0.28, 0.2, 1)
-polygon = PackedVector2Array(-50, -4, 50, -4, 50, 4, -50, 4)
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1025027271]
 
@@ -70,6 +88,12 @@ polygon = PackedVector2Array(-50, -4, 50, -4, 50, 4, -50, 4)
 position = Vector2(450, 230)
 script = ExtResource("3_v84g5")
 enemy_scene = ExtResource("4_gsrqe")
+metadata/_custom_type_script = "uid://b77sw0t2k7ijp"
+
+[node name="EnemySpawn4" type="Marker2D" parent="Spawns" unique_id=1251934860]
+position = Vector2(450, 230)
+script = ExtResource("3_v84g5")
+enemy_scene = ExtResource("5_a8cv7")
 metadata/_custom_type_script = "uid://b77sw0t2k7ijp"
 
 [node name="EnemySpawn2" type="Marker2D" parent="Spawns" unique_id=1207925106]
@@ -92,9 +116,9 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor" unique_id=832111090]
 shape = SubResource("door_shape")
 
-[node name="Polygon2D" type="Polygon2D" parent="ExitDoor" unique_id=386788892]
-color = Color(0.95, 0.8, 0.35, 0.9)
-polygon = PackedVector2Array(-13, -22, 13, -22, 13, 22, -13, 22)
+[node name="Sprite2D" type="Sprite2D" parent="ExitDoor"]
+position = Vector2(0, -6)
+texture = ExtResource("portal_tex")
 
 [node name="Player" parent="." unique_id=332030961 instance=ExtResource("2_player")]
 position = Vector2(60, 309)
