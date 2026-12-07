@@ -27,6 +27,9 @@ extends Resource
 @export_group("Dash")
 @export var dash_distance: float = 96.0
 @export var dash_duration: float = 0.20
+## I-frames do dash: segundos de invulnerabilidade desde o início dele. 0 = desligado. Não passa
+## de dash_duration (acaba junto com o dash).
+@export_range(0.0, 0.5, 0.01, "suffix:s") var dash_iframes: float = 0.20
 ## Conta desde o início do dash (inclui a duração dele).
 @export var dash_cooldown: float = 0.6
 @export var max_air_dashes: int = 1

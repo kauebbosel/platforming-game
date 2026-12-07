@@ -60,7 +60,9 @@ func _ready() -> void:
 
 ## O ponto (global) está em cima ou muito perto destes espinhos? (para não salvar o "ponto seguro" ali)
 func is_near(point: Vector2, margin: float = 24.0) -> bool:
-	return absf(point.x - global_position.x) <= width / 2.0 + margin and absf(point.y - global_position.y) <= 40.0
+	# No espaço local da faixa, para valer também quando ela está girada (espinhos nas paredes).
+	var local: Vector2 = to_local(point)
+	return absf(local.x) <= width / 2.0 + margin and absf(local.y) <= 40.0
 
 
 func _on_body_entered(body: Node2D) -> void:

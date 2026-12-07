@@ -17,6 +17,9 @@ extends Node2D
 ## dois é proporcional. Ajuste por percurso no Inspetor depois de cronometrar uma passada.
 @export var target_time: float = 25.0
 @export var limit_time: float = 60.0
+## Quanto a câmera DESCE em relação ao padrão (px). Use nos percursos em que se desce: mostra as
+## plataformas de baixo antes de o Valtair chegar nelas.
+@export var look_down: float = 0.0
 
 
 func player_start() -> Vector2:

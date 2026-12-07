@@ -46,6 +46,7 @@ size = Vector2(20, 1120)
 script = ExtResource("1_layout")
 bounds = Rect2(0, 0, 1024, 720)
 layout_name = "Poco"
+look_down = 70.0
 
 [node name="Background" type="CanvasLayer" parent="."]
 layer = -10
@@ -177,19 +178,23 @@ position = Vector2(210.0, 480.0)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_9"]
 shape = SubResource("shape_9")
 
-[node name="Visual" type="Polygon2D" parent="Wall_9"]
-color = Color(0.2, 0.16, 0.12, 1)
-polygon = PackedVector2Array(-10.0, -240.0, 10.0, -240.0, 10.0, 240.0, -10.0, 240.0)
-
 [node name="Wall_10" type="StaticBody2D" parent="."]
 position = Vector2(430.0, 395.0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_10"]
 shape = SubResource("shape_10")
 
-[node name="Visual" type="Polygon2D" parent="Wall_10"]
-color = Color(0.2, 0.16, 0.12, 1)
-polygon = PackedVector2Array(-10.0, -165.0, 10.0, -165.0, 10.0, 165.0, -10.0, 165.0)
+[node name="WallSpikes_9" type="Area2D" parent="."]
+position = Vector2(220, 480)
+rotation = 1.5707964
+script = ExtResource("4_spikes")
+width = 480.0
+
+[node name="WallSpikes_10" type="Area2D" parent="."]
+position = Vector2(420, 395)
+rotation = -1.5707964
+script = ExtResource("4_spikes")
+width = 330.0
 
 [node name="WallL_11" type="StaticBody2D" parent="."]
 position = Vector2(-10.0, 360.0)
@@ -237,4 +242,3 @@ position = Vector2(880, 300)
 
 [node name="ExitSpot" type="Marker2D" parent="."]
 position = Vector2(985, 300)
-

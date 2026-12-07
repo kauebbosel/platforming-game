@@ -128,6 +128,8 @@ func _setup_camera() -> void:
 		bottom = minf(bottom, lowest + GROUND_VIEW_MARGIN)
 	_camera.limit_bottom = int(maxf(bottom, _bounds.position.y + VIEW_HEIGHT))
 	var rig: CameraRig = _camera as CameraRig
+	if rig != null:
+		rig.follow_offset.y += layout.look_down  # percurso de descida: câmera mais baixa
 	var offset: Vector2 = rig.follow_offset if rig != null else Vector2.ZERO
 	_camera.global_position = _player.global_position + offset
 	_camera.reset_smoothing()

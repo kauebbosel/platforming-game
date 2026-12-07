@@ -8,6 +8,10 @@ extends Area2D
 ## `invulnerability_time` segundos. Com 0 (padrão) ela fica desligada, como no boneco
 ## de treino. Quem quiser mostrar isso (pisca, som) escuta os sinais; a Hurtbox não
 ## sabe nada de visual.
+##
+## Invulnerabilidade SEGURADA (hold_invulnerable): outra fonte, silenciosa, para quem precisa de
+## i-frames por um tempo que ele mesmo controla (o dash do Valtair). Não emite sinais, então não
+## pisca; soma-se à de depois do golpe (vale a que durar mais).
 
 signal hit_received(damage: int, source: Node, knockback: Vector2)
 signal invulnerability_started(duration: float)
@@ -20,6 +24,7 @@ signal invulnerability_ended
 @export_range(0.0, 3.0, 0.05, "suffix:s") var invulnerability_time: float = 0.0
 
 var _invulnerable_left: float = 0.0
+var _held: bool = false
 
 
 func _ready() -> void:
@@ -30,7 +35,12 @@ func _ready() -> void:
 
 
 func is_invulnerable() -> bool:
-	return _invulnerable_left > 0.0
+	return _held or _invulnerable_left > 0.0
+
+
+## Liga/desliga a invulnerabilidade segurada (quem liga é responsável por desligar).
+func hold_invulnerable(on: bool) -> void:
+	_held = on
 
 
 func receive_hit(damage: int, source: Node, knockback: Vector2) -> void:
