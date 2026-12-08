@@ -1,10 +1,12 @@
 # entities/enemies/boitata/boitata.gd
 class_name Boitata
 extends Node2D
-## Boitatá, o chefe final (GDD 9.5): serpente de fogo, UMA fase, três ataques.
+## Boitatá, o chefe final (GDD 9.5): serpente de fogo, UMA fase, dois ataques dele e uma chuva.
 ##   Sopro de fogo      - vai a um lado da arena, avisa e solta uma rajada reta (baixa ou alta).
 ##   Investida serpentina - recua, avisa, e avança rápido na posição onde o Valtair ESTAVA.
-##   Incêndio da copa   - sobe, marca colunas no chão e deixa cair brasas só nelas.
+##   Incêndio da copa   - NÃO é um ataque dele: é uma chuva que roda sozinha, em paralelo, de tempos
+##                        em tempos (marca colunas no chão e deixa cair brasas só nelas). O chefe
+##                        segue livre para sopros, investidas e voo enquanto ela cai.
 ## Entre os ataques voa em serpentina pela arena. Só a CABEÇA recebe dano. Ela fica baixa e
 ## parada (vulnerável) depois do Sopro e da Investida; o resto do tempo voa na altura que um pulo
 ## de plataforma alcança. O corpo é uma lista de segmentos que seguem o caminho da cabeça:
@@ -22,6 +24,8 @@ signal died
 @export var damage_brasas: int = 15
 ## Encostar na cabeça enquanto ela voa.
 @export var damage_contato: int = 10
+## Quanto do dano o CORPO (os segmentos) recebe: 0.5 = metade. Cabeça e cauda levam o dano inteiro.
+@export_range(0.0, 1.0, 0.05) var body_damage_multiplier: float = 0.5
 
 @export_group("Corpo")
 @export var segment_count: int = 14
@@ -31,6 +35,8 @@ signal died
 @export var roam_time: float = 2.4
 @export var roam_speed: float = 150.0
 @export var attack_pause: float = 0.5
+## A cada tantos ataques (a investida NÃO conta) vem a investida; depois a contagem recomeça.
+@export var attacks_before_investida: int = 2
 ## Altura da cabeça enquanto voa (um pulo de plataforma alcança).
 @export var roam_height: float = 165.0
 
@@ -46,6 +52,13 @@ signal died
 @export var investida_rest: float = 1.0
 
 @export_group("Incêndio da copa")
+## A chuva de brasas é INDEPENDENTE do Boitatá: roda sozinha, em paralelo, enquanto ele sopra,
+## investe ou voa; ele não vai a lugar nenhum para provocá-la. Aqui ficam só os tempos dela.
+## Depois da entrada do chefe, até a primeira chuva:
+@export var incendio_first_delay: float = 4.0
+## Do fim de uma chuva até o começo da próxima:
+@export var incendio_cooldown: float = 8.0
+## Do começo da chuva até a primeira marca aparecer e a primeira onda cair:
 @export var incendio_windup: float = 1.2
 @export var ember_columns: int = 10
 @export var embers_per_wave: int = 4
@@ -90,7 +103,9 @@ signal died
 @export var floor_y: float = 310.0
 @export var platform_y: float = 251.0
 
-enum State { PARKED, INTRO, ROAM, SOPRO_GO, SOPRO_WIND, SOPRO_FIRE, SOPRO_REST, INVEST_GO, INVEST_WIND, INVEST_DASH, INVEST_REST, FIRE_GO, FIRE_RAIN, DEAD }
+enum State { PARKED, INTRO, ROAM, SOPRO_GO, SOPRO_WIND, SOPRO_FIRE, SOPRO_REST, INVEST_GO, INVEST_WIND, INVEST_DASH, INVEST_REST, DEAD }
+## Parte do chefe que recebeu o golpe: a cabeça e a cauda levam o dano inteiro, o corpo leva só parte.
+enum Part { HEAD, BODY, TAIL }
 
 const BEAM_HEIGHT: float = 28.0
 const ART_DIR: String = "res://assets/art/boitata/"
@@ -109,6 +124,8 @@ var data: EnemyData = EnemyData.new()
 var state: State = State.PARKED
 var _state_time: float = 0.0
 var _last_attack: StringName = &""
+## Ataques feitos desde a última investida (a investida zera; ver _choose_attack).
+var _attacks_since_investida: int = 0
 var _roam_clock: float = 0.0
 var _roam_origin_x: float = 320.0
 var _contact_timer: float = 0.0
@@ -126,6 +143,13 @@ var _tail: Node2D
 var _tail_sprite: Sprite2D
 var _beam_sprite: Sprite2D
 var _head_hurtbox: Hurtbox
+var _tail_hurtbox: Hurtbox
+var _hurtboxes: Array[Hurtbox] = []  # cabeça, segmentos e cauda
+# Um golpe pode tocar várias partes no mesmo instante: só o MAIOR dano vale (ver _on_part_hit).
+var _pending_damage: int = 0
+var _pending_source: Node
+var _pending_part: Node2D
+var _pending_scheduled: bool = false
 var _head_hitbox: Hitbox
 var _segments: Array[Node2D] = []
 var _segment_polys: Array[Polygon2D] = []
@@ -151,6 +175,9 @@ var _wave_index: int = 0
 var _wave_clock: float = 0.0
 var _marked_waves: Array[bool] = []
 var _burn_stage: int = 0
+## A chuva roda em paralelo aos estados do chefe: ligada, ela avança sozinha (ver _update_rain).
+var _rain_active: bool = false
+var _rain_cooldown: float = 0.0
 var _tween_dead: Tween
 
 
@@ -189,8 +216,12 @@ func head_position() -> Vector2:
 
 
 ## Para testes e ajuste fino: força um ataque agora. nome: &"sopro_baixo", &"sopro_alto",
-## &"investida" ou &"incendio".
+## &"investida" ou &"incendio" (a chuva começa em paralelo, sem tirar o chefe do que ele faz).
 func force_attack(attack_name: StringName) -> void:
+	if attack_name == &"incendio":
+		if not _rain_active:
+			_start_rain()
+		return
 	_stop_attack_effects()
 	match attack_name:
 		&"sopro_baixo":
@@ -203,8 +234,6 @@ func force_attack(attack_name: StringName) -> void:
 			_set_state(State.SOPRO_GO)
 		&"investida":
 			_set_state(State.INVEST_GO)
-		&"incendio":
-			_set_state(State.FIRE_GO)
 
 
 # --------------------------------------------------------------------------- loop
@@ -246,20 +275,18 @@ func _physics_process(delta: float) -> void:
 		State.INVEST_REST:
 			if _state_time >= investida_rest:
 				_after_attack()
-		State.FIRE_GO:
-			if _move_head(Vector2(arena_width / 2.0, 62.0), 360.0, delta):
-				_set_state(State.FIRE_RAIN)
-		State.FIRE_RAIN:
-			_fire_rain(delta)
 		State.DEAD:
 			pass
+	_update_rain(delta)
 	_tick_contact(delta)
 	_place_segments()
 	_place_tail()
 	_update_art()
 	for sfx in [$RoarSFX, $ChargeSFX, $BreathSFX,
-			$DashSFX, $RainSFX, $DeathSFX]:
+			$DashSFX, $DeathSFX]:
 		sfx.global_position = _head.global_position
+	# A chuva não vem da cabeça: o som fica no meio da arena.
+	$RainSFX.global_position = Vector2(arena_width / 2.0, floor_y * 0.5)
 
 
 func _process(_delta: float) -> void:
@@ -295,14 +322,13 @@ func _set_state(new_state: State) -> void:
 		State.INVEST_DASH:
 			$DashSFX.play()
 
-		State.FIRE_RAIN:
-			$ChargeSFX.play()
-
 		State.DEAD:
 			$RoarSFX.stop()
 			$RainSFX.stop()
 			$DeathSFX.play()
 	match new_state:
+		State.INTRO:
+			_rain_cooldown = incendio_first_delay
 		State.ROAM:
 			_roam_clock = 0.0
 			_roam_origin_x = _head.global_position.x
@@ -333,16 +359,20 @@ func _set_state(new_state: State) -> void:
 			_set_glow(0.0)
 			_head_hitbox.damage = damage_contato
 			_body_hit_left = 0.5
-		State.FIRE_RAIN:
-			_prepare_waves()
 		State.DEAD:
 			_enter_dead()
 
 
 func _choose_attack() -> void:
-	var options: Array[StringName] = [&"sopro", &"investida", &"incendio"]
-	options.erase(_last_attack)
-	var pick: StringName = options[randi() % options.size()]
+	# Cadência fixa: depois de `attacks_before_investida` ataques vem a investida (ela não entra
+	# na conta). A chuva de brasas não é ataque dele: roda em paralelo (ver _update_rain).
+	var pick: StringName
+	if _attacks_since_investida >= attacks_before_investida:
+		pick = &"investida"
+		_attacks_since_investida = 0
+	else:
+		pick = &"sopro"
+		_attacks_since_investida += 1
 	_last_attack = pick
 	match pick:
 		&"sopro":
@@ -355,8 +385,6 @@ func _choose_attack() -> void:
 			_set_state(State.SOPRO_GO)
 		&"investida":
 			_set_state(State.INVEST_GO)
-		&"incendio":
-			_set_state(State.FIRE_GO)
 
 
 func _after_attack() -> void:
@@ -497,9 +525,39 @@ func _column_x(column: int) -> float:
 	return (float(column) + 0.5) * (arena_width / float(ember_columns))
 
 
+## Liga a chuva: ela passa a avançar sozinha a cada quadro, em paralelo ao que o chefe estiver fazendo.
+func _start_rain() -> void:
+	_rain_active = true
+	_prepare_waves()
+
+
+func _end_rain() -> void:
+	_rain_active = false
+	_rain_cooldown = incendio_cooldown
+
+
+## Desliga na hora (o chefe morreu): apaga as marcas e o som.
+func _stop_rain() -> void:
+	_rain_active = false
+	_clear_markers()
+	$RainSFX.stop()
+
+
+## Roda todo quadro, qualquer que seja o estado do chefe. Fora da luta (parado ou na entrada) e
+## depois de morto não faz nada.
+func _update_rain(delta: float) -> void:
+	if state == State.PARKED or state == State.INTRO or state == State.DEAD:
+		return
+	if _rain_active:
+		_fire_rain(delta)
+		return
+	_rain_cooldown -= delta
+	if _rain_cooldown <= 0.0:
+		_start_rain()
+
+
 func _fire_rain(delta: float) -> void:
 	_wave_clock += delta
-	_set_glow(minf(1.0, maxf(0.0, (_wave_clock + incendio_windup) / incendio_windup)))
 	# Marcas aparecem `ember_warning` antes de cada onda; as brasas caem na hora marcada.
 	for w in _waves.size():
 		var drop_at: float = float(w) * wave_gap
@@ -515,7 +573,7 @@ func _fire_rain(delta: float) -> void:
 		_wave_index += 1
 	var landing: float = (floor_y + 20.0) / ember_fall_speed
 	if _wave_index >= _waves.size() and _wave_clock >= float(_waves.size() - 1) * wave_gap + landing + 0.3:
-		_after_attack()
+		_end_rain()
 
 
 func _add_marker(x: float) -> void:
@@ -601,7 +659,6 @@ func _stop_attack_effects() -> void:
 	_fire_beam(false)
 	_tele_line.visible = false
 	_tele_line.rotation = 0.0
-	_clear_markers()
 	_set_body_hitboxes(false)
 	_head_hitbox.damage = damage_contato
 	_set_glow(0.0)
@@ -703,9 +760,11 @@ func _on_died() -> void:
 
 func _enter_dead() -> void:
 	_stop_attack_effects()
+	_stop_rain()
 	get_tree().call_group(&"fire_zones", &"extinguish")
 	_head_hitbox.deactivate()
-	_head_hurtbox.set_deferred("monitorable", false)
+	for hurtbox in _hurtboxes:
+		hurtbox.set_deferred("monitorable", false)
 	_tele_line.visible = false
 	died.emit()
 	# O corpo explode da cabeça para a cauda, um segmento de cada vez, e some.
@@ -779,6 +838,9 @@ func _build() -> void:
 			segment.add_child(poly)
 			_segment_polys.append(poly)
 		segment.add_child(hitbox)
+		var body_circle: CircleShape2D = CircleShape2D.new()
+		body_circle.radius = 38.0 * art_scale * lerpf(1.0, 0.7, t) * 0.85 if _use_art else lerpf(12.0, 6.0, t)
+		segment.add_child(_make_hurtbox(body_circle, Part.BODY, segment))
 		add_child(segment)
 		_segments.append(segment)
 		_segment_hitboxes.append(hitbox)
@@ -813,17 +875,11 @@ func _build() -> void:
 		pupil.polygon = PackedVector2Array([Vector2(11, -5), Vector2(14, -5), Vector2(14, -2), Vector2(11, -2)])
 		_head.add_child(pupil)
 
-	# --- Hurtbox: só a cabeça recebe dano
-	_head_hurtbox = Hurtbox.new()
-	_head_hurtbox.team = &"enemy"
-	_head_hurtbox.health = health
-	var hurt_shape: CollisionShape2D = CollisionShape2D.new()
+	# --- Hurtbox da cabeça (dano inteiro; cada parte avisa _on_part_hit)
 	var hurt_circle: CircleShape2D = CircleShape2D.new()
 	hurt_circle.radius = 22.0 if _use_art else 16.0
-	hurt_shape.shape = hurt_circle
-	_head_hurtbox.add_child(hurt_shape)
+	_head_hurtbox = _make_hurtbox(hurt_circle, Part.HEAD, _head)
 	_head.add_child(_head_hurtbox)
-	_head_hurtbox.hit_received.connect(_on_head_hit)
 
 	# --- contato da cabeça
 	_head_hitbox = _make_hitbox(18.0 if _use_art else 14.0, damage_contato)
@@ -860,14 +916,65 @@ func _build() -> void:
 	add_child(_tele_line)
 
 
-func _on_head_hit(_damage: int, _source: Node, _knockback: Vector2) -> void:
-	# Piscada branca curta ao ser atingida (o chefe não é interrompido).
-	if state == State.DEAD or (_head_polys.is_empty() and _head_sprite == null):
+## Uma Hurtbox por parte. Elas não tiram vida sozinhas: avisam _on_part_hit, que aplica o dano.
+func _make_hurtbox(shape: Shape2D, part: Part, visual: Node2D) -> Hurtbox:
+	var hurtbox: Hurtbox = Hurtbox.new()
+	hurtbox.team = &"enemy"
+	var collision: CollisionShape2D = CollisionShape2D.new()
+	collision.shape = shape
+	hurtbox.add_child(collision)
+	hurtbox.hit_received.connect(_on_part_hit.bind(part, visual))
+	_hurtboxes.append(hurtbox)
+	return hurtbox
+
+
+## Cabeça e cauda: dano inteiro. Corpo: `body_damage_multiplier`. Um mesmo golpe pode encostar em
+## várias partes ao mesmo tempo; para o dano não somar, guarda-se só o maior e aplica-se uma vez.
+func _on_part_hit(damage: int, source: Node, _knockback: Vector2, part: Part, visual: Node2D) -> void:
+	if state == State.DEAD:
 		return
-	_head.modulate = Color(1.0, 0.6, 0.6)
+	var factor: float = body_damage_multiplier if part == Part.BODY else 1.0
+	var applied: int = maxi(1, roundi(float(damage) * factor))
+	_flash_part(visual)
+	if applied > _pending_damage:
+		_pending_damage = applied
+		_pending_source = source
+		_pending_part = visual
+	if not _pending_scheduled:
+		_pending_scheduled = true
+		_apply_pending_hit.call_deferred()
+
+
+func _apply_pending_hit() -> void:
+	_pending_scheduled = false
+	var amount: int = _pending_damage
+	var source: Node = _pending_source
+	var part: Node2D = _pending_part
+	_pending_damage = 0
+	_pending_source = null
+	_pending_part = null
+	if amount <= 0 or state == State.DEAD:
+		return
+	health.take_damage(amount, source)
+	_show_damage_number(amount, source, part)
+
+
+## Número de dano sobre a parte atingida, como nos outros inimigos (EnemyBase.SHOW_DAMAGE_NUMBERS).
+func _show_damage_number(amount: int, source: Node, part: Node2D) -> void:
+	if not EnemyBase.SHOW_DAMAGE_NUMBERS or not is_instance_valid(part):
+		return
+	var empowered: bool = source != null and "last_hit_empowered" in source and source.last_hit_empowered
+	DamageNumber.spawn(get_parent(), part.global_position + Vector2(0.0, -30.0), amount, empowered)
+
+
+## Piscada avermelhada curta na parte atingida (o chefe não é interrompido).
+func _flash_part(part: Node2D) -> void:
+	if state == State.DEAD or not is_instance_valid(part):
+		return
+	part.modulate = Color(1.0, 0.6, 0.6)
 	get_tree().create_timer(0.08).timeout.connect(func() -> void:
-		if is_instance_valid(_head):
-			_head.modulate = Color.WHITE
+		if is_instance_valid(part):
+			part.modulate = Color.WHITE
 	)
 
 
@@ -901,6 +1008,10 @@ func _build_tail(count: int) -> void:
 	_tail_sprite.texture = _art["tail"]
 	_tail_sprite.offset = Vector2(-TAIL_ANCHOR, 0.0)
 	_tail.add_child(_tail_sprite)
+	var tail_shape: RectangleShape2D = RectangleShape2D.new()
+	tail_shape.size = Vector2(TAIL_ANCHOR * 1.8, 34.0)
+	_tail_hurtbox = _make_hurtbox(tail_shape, Part.TAIL, _tail)
+	_tail.add_child(_tail_hurtbox)
 	add_child(_tail)
 
 
@@ -922,6 +1033,7 @@ func _place_tail() -> void:
 		_tail_sprite.flip_h = true
 		_tail_sprite.offset.x = TAIL_ANCHOR
 		_tail.rotation = away.angle()
+	_tail_hurtbox.position = Vector2(_tail_sprite.offset.x, 0.0)  # acompanha o lado da sprite
 
 
 ## Pose da cabeça pelo estado (fechada / preparando / boca aberta) e rolagem das rachaduras do corpo.
@@ -930,7 +1042,7 @@ func _update_art() -> void:
 		return
 	var pose: int = 0
 	match state:
-		State.SOPRO_WIND, State.INVEST_WIND, State.FIRE_RAIN:
+		State.SOPRO_WIND, State.INVEST_WIND:
 			pose = 1
 		State.SOPRO_FIRE, State.INVEST_DASH:
 			pose = 2

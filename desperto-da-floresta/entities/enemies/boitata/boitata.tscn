@@ -10,11 +10,11 @@
 
 [node name="Boitata" type="Node2D" unique_id=70497200]
 script = ExtResource("1_boss")
-damage_contato = 5
-sopro_windup = 1.0
-sopro_duration = 1.0
+max_health = 350
+body_damage_multiplier = 0.3
 sopro_rest = 0.5
-investida_rest = 1.5
+investida_rest = 1.9
+embers_per_wave = 5
 burn_time_end = 5.5
 
 [node name="RoarSFX" type="AudioStreamPlayer2D" parent="." unique_id=890129937]
