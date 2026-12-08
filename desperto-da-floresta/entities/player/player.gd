@@ -489,29 +489,6 @@ func _emit_hud_state() -> void:
 	EventBus.leaves_changed.emit(RunState.leaves)
 
 
-# TEMPORÁRIO: testa o HUD sem inimigos. Apague quando o Corpo-Seco existir.
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		return
-	match key.keycode:
-		KEY_F1: hurtbox.receive_hit(10, self, Vector2.ZERO)
-		KEY_F2: health.heal(10)
-		KEY_F3: ammo.refill()
-		KEY_F4:  # morte definitiva (iria ao menu principal)
-			permanent_death = true
-			health.take_damage(health.health)
-		KEY_F6:  # relíquia aleatória (teste)
-			var pool: RelicPool = load("res://relics/relic_pool.tres")
-			var relic: RelicData = pool.pick_random(RunState.relics)
-			if relic != null:
-				RunState.add_relic(relic)
-				refresh_stats()
-				print("Relíquia: ", relic.display_name)
-		KEY_F5:  # morte normal (reinicia a sala)
-			health.take_damage(health.health)
-
-
 func _on_attack_component_active_started() -> void:
 		$AttackSFX.pitch_scale = randf_range(0.9, 1.1)
 		$AttackSFX.play(1)
