@@ -311,7 +311,7 @@ func _build_gates() -> void:
 
 func _set_door_open(open: bool) -> void:
 	_door_open = open
-	($ExitDoor/Polygon2D as CanvasItem).modulate = Color.WHITE if open else Color(0.45, 0.45, 0.45, 0.6)
+	($ExitDoor as CanvasItem).modulate = Color.WHITE if open else Color(0.45, 0.45, 0.45, 0.6)
 
 
 func _on_fire_entered(body: Node2D) -> void:
