@@ -107,5 +107,5 @@ func _fix(node: Node) -> void:
 		control.add_theme_font_override(&"font", font_large)
 	if control.has_theme_constant_override(&"outline_size"):
 		control.add_theme_constant_override(&"outline_size", 0)
-	if control.has_theme_constant_override(&"line_spacing"):
-		control.add_theme_constant_override(&"line_spacing", 1)
+	if control.has_theme_constant_override(&"line_spacing") and control.get_theme_constant(&"line_spacing") < 0:
+		control.add_theme_constant_override(&"line_spacing", 1)  # entrelinha negativa era para a fonte antiga

@@ -5,6 +5,7 @@ extends Node
 ## O mapa e as salas não se conhecem: só avisam (sinais/EventBus) e este arquivo decide.
 
 const MAP_SCENE: String = "res://map/map_screen.tscn"
+const TUTORIAL_SCENE: String = "res://levels/tutorial_room.tscn"
 const COMBAT_ROOM_SCENE: String = "res://levels/combat_room.tscn"
 const REST_SITE_SCENE: String = "res://levels/rest_site.tscn"
 const SHOP_SCENE: String = "res://levels/shop_clearing.tscn"
@@ -32,6 +33,15 @@ func _ready() -> void:
 
 
 ## Começa uma run nova no início do mapa.
+## Tutorial pré-run (opcional): roda FORA de uma run (RunState.run_active = false), então nada
+## dele persiste: o RunState é zerado aqui e de novo em start_run(), que o tutorial chama no fim.
+## Morrer no tutorial recarrega a sala (restart_room) e ele volta ao último checkpoint.
+func start_tutorial() -> void:
+	RunState.reset()
+	TutorialRoom.checkpoint = 0
+	get_tree().change_scene_to_file(TUTORIAL_SCENE)
+
+
 func start_run() -> void:
 	_current_kind = -1
 	RunState.start_run()

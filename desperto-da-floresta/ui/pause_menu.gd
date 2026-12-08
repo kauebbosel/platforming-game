@@ -287,6 +287,8 @@ func _refresh() -> void:
 		_desc_name.text = ""
 		_desc_text.text = ""
 
+	_fit_description()
+
 	# Botões.
 	for i in _buttons.size():
 		var selected: bool = _area == Area.BUTTONS and i == _button_index
@@ -303,6 +305,18 @@ func _refresh() -> void:
 
 
 ## Vitórias-régias e pedras com as mesmas regras e a mesma arte do HUD; Folhas à direita.
+## A fonte de pixel é mais larga que a padrão: um nome longo (ex.: "Coração da Mula sem Cabeça") passa
+## para uma 2ª linha e empurra a descrição para baixo; a linha de MÁX: sobe se precisar de 2 linhas.
+func _fit_description() -> void:
+	var name_height: float = 8.0 * maxi(_desc_name.get_line_count(), 1) + 2.0
+	_desc_name.size.y = name_height
+	_desc_text.position.y = DESC_TEXT_POS.y + name_height + 2.0
+	var limit_height: float = 8.0 * maxi(_desc_limit.get_line_count(), 1)
+	_desc_limit.size.y = limit_height
+	_desc_limit.position.y = DESC_SIZE.y - 5.0 - limit_height
+	_desc_text.size.y = maxf(_desc_limit.position.y - _desc_text.position.y - 1.0, 8.0)
+
+
 func _refresh_stats() -> void:
 	for child in _stats_layer.get_children():
 		child.queue_free()
@@ -505,15 +519,19 @@ func _build() -> void:
 	_desc_name = _label("", 8, Color.WHITE)
 	_desc_name.position = DESC_TEXT_POS
 	_desc_name.size = Vector2(DESC_SIZE.x - DESC_TEXT_POS.x * 2.0, 10)
+	_desc_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # nomes longos passam para a 2ª linha (ver _fit_description)
 	desc.add_child(_desc_name)
 	_desc_text = _label("", 8, Color8(200, 187, 151))
 	_desc_text.position = DESC_TEXT_POS + Vector2(0, 12)
 	_desc_text.size = Vector2(DESC_SIZE.x - DESC_TEXT_POS.x * 2.0, DESC_SIZE.y - DESC_TEXT_POS.y - 16.0)
 	_desc_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_desc_text.add_theme_constant_override("line_spacing", 0)  # linhas de 8 px: a fonte de pixel é mais larga e usa mais linhas
 	desc.add_child(_desc_text)
 	_desc_limit = _label("", 8, Color8(255, 182, 46))
 	_desc_limit.position = Vector2(DESC_TEXT_POS.x, DESC_SIZE.y - 14.0)
 	_desc_limit.size = Vector2(DESC_SIZE.x - DESC_TEXT_POS.x * 2.0, 10)
+	_desc_limit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_desc_limit.add_theme_constant_override("line_spacing", 0)
 	desc.add_child(_desc_limit)
 
 	# Vida e pedras (refeitas a cada _refresh) e Folhas.

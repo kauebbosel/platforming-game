@@ -109,7 +109,7 @@ func _ready() -> void:
 
 	_setup_camera()
 	_build_timer_label()
-	_message.text = "Parkour: chegue ao baú, quanto mais rápido mais Folhas!\nCair só custa tempo; os espinhos tiram vida.\n[W]/[S] sobem e descem em cipós   [S] desce de plataformas"
+	_message.text = "Quanto mais rápido mais Folhas!\n Cair no buraco não te machuca."
 	_message.visible = true
 	get_tree().create_timer(5.0).timeout.connect(func() -> void:
 		if not _chest_opened:

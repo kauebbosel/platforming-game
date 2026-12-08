@@ -21,6 +21,11 @@ var _controls: ControlsPanel
 var _settings: SettingsPanel
 var _style_normal: StyleBox
 var _style_selected: StyleBox
+## Duas páginas: a principal e a pergunta do tutorial (aparece depois de "Jogar", em toda run).
+var _main_buttons: Array[Button] = []
+var _choice_buttons: Array[Button] = []
+var _main_column: VBoxContainer
+var _choice_column: VBoxContainer
 
 
 func _ready() -> void:
@@ -41,6 +46,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return  # as telas de controles e de opções tratam o input
 	if _busy or Time.get_ticks_msec() - _opened_ms < INPUT_LOCK_MS:
 		return
+	if event.is_action_pressed(&"ui_cancel") and _buttons == _choice_buttons:
+		_on_choice_back()  # Esc volta para o menu
+		return
 	if event.is_action_pressed(&"ui_up") or _is_key(event, KEY_W):
 		_select(posmod(_selected - 1, _buttons.size()))
 	elif event.is_action_pressed(&"ui_down") or _is_key(event, KEY_S):
@@ -57,8 +65,41 @@ func _on_play() -> void:
 	_play_click_sfx()
 	if _busy:
 		return
+	_show_page(true)  # pergunta se quer fazer o tutorial
+
+
+func _on_tutorial_yes() -> void:
+	_play_click_sfx()
+	if _busy:
+		return
+	_busy = true
+	SceneManager.start_tutorial()
+
+
+func _on_tutorial_no() -> void:
+	_play_click_sfx()
+	if _busy:
+		return
 	_busy = true
 	SceneManager.start_run()
+
+
+func _on_choice_back() -> void:
+	_play_click_sfx()
+	if _busy:
+		return
+	_show_page(false)
+
+
+## Troca entre a página principal e a pergunta do tutorial.
+func _show_page(choice: bool) -> void:
+	_main_column.visible = not choice
+	_choice_column.visible = choice
+	_buttons = _choice_buttons if choice else _main_buttons
+	_opened_ms = Time.get_ticks_msec()  # trava curta: o [E] que abriu a página não ativa um botão dela
+	_select(0)
+	await get_tree().process_frame
+	_place_cursor()
 
 
 func _on_controls() -> void:
@@ -142,6 +183,7 @@ func _build() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	center.add_child(column)
+	_main_column = column
 
 	column.add_child(_label("Desperto na Floresta", 24, Color(0.78, 0.95, 0.45)))
 	column.add_child(_label("entre o sonho e a realidade", 8, Color(0.65, 0.62, 0.55)))
@@ -154,6 +196,23 @@ func _build() -> void:
 	_add_button("Opções", _on_settings, column)
 	if not OS.has_feature("web"):
 		_add_button("Sair", _on_quit, column)
+	# Segunda página: depois de "Jogar", pergunta se quer fazer o tutorial (em toda run, sem lembrar).
+	_main_buttons = _buttons
+	_buttons = []
+	_choice_column = VBoxContainer.new()
+	_choice_column.add_theme_constant_override("separation", 6)
+	_choice_column.visible = false
+	center.add_child(_choice_column)
+	_choice_column.add_child(_label("Fazer o tutorial?", 16, Color(0.78, 0.95, 0.45)))
+	_choice_column.add_child(_label("Ensina o básico em uns 3 minutos e não afeta a sua run.", 8, Color(0.65, 0.62, 0.55)))
+	var choice_spacer: Control = Control.new()
+	choice_spacer.custom_minimum_size = Vector2(0, 14)
+	_choice_column.add_child(choice_spacer)
+	_add_button("Fazer o tutorial", _on_tutorial_yes, _choice_column)
+	_add_button("Pular o tutorial", _on_tutorial_no, _choice_column)
+	_add_button("Voltar", _on_choice_back, _choice_column)
+	_choice_buttons = _buttons
+	_buttons = _main_buttons
 	# Resumo das teclas, para quem joga pela primeira vez já ver sem abrir nada.
 	var legend_spacer: Control = Control.new()
 	legend_spacer.custom_minimum_size = Vector2(0, 14)
