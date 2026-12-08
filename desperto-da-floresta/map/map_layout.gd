@@ -188,12 +188,12 @@ static func generate(seed_value: int) -> void:
 
 ## Texto curto de cada tipo de nó (aparece ao passar o mouse sobre ele no mapa).
 const KIND_HINTS := {
-	Kind.COMBATE: "Inimigos. Recompensa: Folhas e 1 entre 2 relíquias.",
-	Kind.PARKOUR: "Percurso sem inimigos. Mais seguro, mas paga menos; terminar rápido rende Folhas extras.",
+	Kind.COMBATE: "Inimigos.",
+	Kind.PARKOUR: "Percurso sem inimigos.",
 	Kind.MINIBOSS: "Combate difícil: um dos inimigos vem reforçado. Recompensa melhor.",
 	Kind.MERCADORA: "Gaste suas Folhas.",
 	Kind.DESCANSO: "Hora de se recuperar.",
-	Kind.MID_BOSS: "Chefe.",
+	Kind.MID_BOSS: "Guardião da floresta.",
 	Kind.BOSS: "Chefe final.",
 }
 
