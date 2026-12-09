@@ -31,6 +31,21 @@ const BLESSING: RelicData = preload("res://relics/bencao_do_curupira.tres")
 ## Protege quem estava apertando [E] para pular o diálogo de pegar/sair sem querer.
 @export var reward_arm_delay: float = 1.2
 
+@export_group("Alinhamento por Quadrante (0.0 a 1.0)")
+## Posição normalizada (u, v) da barra do chefe na tela:
+## u: 0.0 = esquerda, 0.5 = centro, 1.0 = direita | v: 0.0 = topo, 0.5 = meio, 1.0 = base.
+@export var bar_quadrant_uv: Vector2 = Vector2(0.5, 0.92)
+## Largura estimada da BossBar para centralizar horizontalmente no ponto u.
+@export var bar_estimated_width: float = 242.0
+## Se marcado, aplica âncoras normalizadas (bg_anchor_min..bg_anchor_max) ao nó Background/Image.
+@export var override_background_quadrant: bool = false
+@export var bg_anchor_min: Vector2 = Vector2(0.0, 0.0)
+@export var bg_anchor_max: Vector2 = Vector2(1.0, 1.0)
+## Se marcado, posiciona o Curupira pelo quadrante da arena (640x310) em vez do marcador BossSpawn.
+@export var use_spawn_quadrant: bool = false
+@export var spawn_quadrant_uv: Vector2 = Vector2(0.75, 1.0)
+@export var arena_size: Vector2 = Vector2(640.0, 310.0)
+
 @onready var _spawn: Marker2D = $BossSpawn
 @onready var _exit: Area2D = $ExitDoor
 @onready var _message: Label = $Overlay/Message
@@ -52,6 +67,10 @@ func _ready() -> void:
 	_exit.body_exited.connect(_on_exit_body_exited)
 	_message.visible = false
 	EventBus.player_died.connect(_on_player_died)
+	if override_background_quadrant:
+		_apply_background_quadrant()
+	if get_viewport() != null:
+		get_viewport().size_changed.connect(_on_viewport_resized)
 	_spawn_boss()
 	await DialogueBox.play(self, Dialogues.CURUPIRA_ANTES)
 
@@ -68,13 +87,54 @@ func boss() -> EnemyBase:
 func _spawn_boss() -> void:
 	assert(boss_scene != null, "BossRoom precisa de uma Boss Scene no Inspetor!")
 	_boss = boss_scene.instantiate() as EnemyBase
-	_boss.position = _spawn.position
+	if use_spawn_quadrant:
+		_boss.position = Vector2(
+			arena_size.x * clampf(spawn_quadrant_uv.x, 0.0, 1.0),
+			arena_size.y * clampf(spawn_quadrant_uv.y, 0.0, 1.0)
+		)
+	else:
+		_boss.position = _spawn.position
 	add_child(_boss)
 	_boss.attack_cooldown_left = boss_start_delay
 	_boss.health.died.connect(_on_boss_died)
 	_bar = BossBar.new()
 	add_child(_bar)
 	_bar.setup(boss_name, _boss.health)
+	_update_boss_bar_position()
+
+
+func _on_viewport_resized() -> void:
+	if override_background_quadrant:
+		_apply_background_quadrant()
+	_update_boss_bar_position()
+
+
+func _apply_background_quadrant() -> void:
+	var bg_image: Control = get_node_or_null("Background/Image") as Control
+	if bg_image == null:
+		return
+	bg_image.anchor_left = clampf(bg_anchor_min.x, 0.0, 1.0)
+	bg_image.anchor_top = clampf(bg_anchor_min.y, 0.0, 1.0)
+	bg_image.anchor_right = clampf(bg_anchor_max.x, 0.0, 1.0)
+	bg_image.anchor_bottom = clampf(bg_anchor_max.y, 0.0, 1.0)
+	bg_image.offset_left = 0.0
+	bg_image.offset_top = 0.0
+	bg_image.offset_right = 0.0
+	bg_image.offset_bottom = 0.0
+
+
+## Calcula a posição da BossBar via quadrante normalizado (u, v) proporcional à resolução atual.
+func _update_boss_bar_position() -> void:
+	if _bar == null or not is_instance_valid(_bar):
+		return
+	var vp: Vector2 = get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		vp = Vector2(480.0, 270.0)
+	var u: float = clampf(bar_quadrant_uv.x, 0.0, 1.0)
+	var v: float = clampf(bar_quadrant_uv.y, 0.0, 1.0)
+	var bar_x: float = clampf(vp.x * u - bar_estimated_width * 0.5, 8.0, maxf(8.0, vp.x - bar_estimated_width - 8.0))
+	var bar_y: float = clampf(vp.y * v, 8.0, maxf(8.0, vp.y - 22.0))
+	_bar.move_bar_to(bar_x, bar_y)
 
 
 func _on_player_died() -> void:

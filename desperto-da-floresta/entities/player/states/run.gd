@@ -1,6 +1,16 @@
 # entities/player/states/run.gd
 extends PlayerState
 
+func enter() -> void:
+	player.start_walk_anim()
+	player.get_node("WalkSFX").play()
+
+
+func exit() -> void:
+	player.stop_walk_anim()
+	player.get_node("WalkSFX").stop()
+
+
 func physics_update(delta: float) -> void:
 	player.apply_gravity(delta)
 	player.handle_jump_buffer(delta)
@@ -26,10 +36,4 @@ func physics_update(delta: float) -> void:
 	player.velocity.x = input_x * player.stats.move_speed
 	player.update_facing_direction(input_x)
 	player.move_and_slide()
-	
-func enter() -> void:
-	player.get_node("WalkSFX").play()
-
-
-func exit() -> void:
-	player.get_node("WalkSFX").stop()
+	player.update_walk_anim(delta)

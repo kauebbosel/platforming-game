@@ -109,7 +109,7 @@ func _ready() -> void:
 
 	_setup_camera()
 	_build_timer_label()
-	_message.text = "Quanto mais rápido mais Folhas!\n Cair no buraco não te machuca."
+	_message.text = "Quanto mais rápido mais Folhas!\n"
 	_message.visible = true
 	get_tree().create_timer(5.0).timeout.connect(func() -> void:
 		if not _chest_opened:

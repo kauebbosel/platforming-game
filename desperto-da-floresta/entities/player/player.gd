@@ -13,6 +13,11 @@ signal death_saved(relic: RelicData)
 ## Estado de escalar cipós (criado por código em _ready se o nó "Climb" não existir na cena).
 const CLIMB_STATE: Script = preload("res://entities/player/states/climb.gd")
 
+## Animação de andar: 7 quadros de 32x32 lado a lado, alinhados à base de 32px do Valtair.
+const WALK_SHEET: Texture2D = preload("res://assets/art/anim/valtair_andando.png")
+const WALK_FRAMES: int = 7
+const WALK_FPS: float = 11.0
+
 @onready var state_machine: StateMachine = $StateMachine
 @onready var sprite: Sprite2D = $Visual/Sprite2D
 ## Nós filhos diretos do Player (os nomes precisam ser exatamente estes).
@@ -67,10 +72,23 @@ var _base_max_health: int = 100
 var _was_on_floor: bool = false
 var _ledge_tween: Tween = null
 
+var _walk_anim_active: bool = false
+var _walk_anim_time: float = 0.0
+var _default_texture: Texture2D = null
+var _default_hframes: int = 1
+var _default_vframes: int = 1
+var _default_frame: int = 0
+var _default_offset: Vector2 = Vector2.ZERO
+
 
 func _ready() -> void:
 	add_to_group(&"player")  # os inimigos encontram o alvo por este grupo
 	assert(stats != null, "ERRO: O recurso PlayerStats.tres precisa ser atribuído no Inspetor do Player!")
+	_default_texture = sprite.texture
+	_default_hframes = sprite.hframes
+	_default_vframes = sprite.vframes
+	_default_frame = sprite.frame
+	_default_offset = sprite.offset
 	_base_stats = stats
 	_base_max_health = health.max_health
 	_ensure_climb_state()
@@ -84,6 +102,42 @@ func _ready() -> void:
 	if not RunState.run_active:
 		health.reset()  # sem run: vida cheia (com a vida máxima das relíquias)
 	_sync_with_run()
+
+
+func start_walk_anim() -> void:
+	if not _walk_anim_active:
+		_walk_anim_active = true
+		_walk_anim_time = 0.0
+		sprite.texture = WALK_SHEET
+		sprite.hframes = WALK_FRAMES
+		sprite.vframes = 1
+		sprite.frame = 0
+
+
+func update_walk_anim(delta: float) -> void:
+	if not _walk_anim_active:
+		start_walk_anim()
+	_walk_anim_time += delta
+	var step: int = int(_walk_anim_time * WALK_FPS) % WALK_FRAMES
+	sprite.frame = step
+
+
+func stop_walk_anim() -> void:
+	if not _walk_anim_active:
+		return
+	_walk_anim_active = false
+	_walk_anim_time = 0.0
+	restore_default_sprite()
+
+
+func restore_default_sprite() -> void:
+	if _default_texture == null:
+		return
+	sprite.texture = _default_texture
+	sprite.hframes = _default_hframes
+	sprite.vframes = _default_vframes
+	sprite.frame = _default_frame
+	sprite.offset = _default_offset
 
 
 func _physics_process(delta: float) -> void:
