@@ -343,7 +343,7 @@ func _build_legend() -> void:
 func _build_hints() -> void:
 	_hints = Label.new()
 	_hints.name = "Hints"
-	_hints.text = "WASD navega  |  ENTER / J ou clique escolhe  |  L legenda  |  H esconde dicas" if RunState.run_active else "WASD navega  |  ENTER / J ou clique escolhe  |  R reinicia  |  L legenda  |  H esconde dicas  |  P salva PNG"
+	_hints.text = "WASD navega  |  ENTER / J ou clique escolhe  |  L legenda  |  H esconde dicas" if RunState.run_active else "WASD navega  |  ENTER / J ou clique escolhe  |  R reinicia  |  L legenda  |  H esconde"
 	_hints.add_theme_font_size_override("font_size", 8)
 	_hints.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 	_hints.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -359,7 +359,7 @@ func _build_seed_label() -> void:
 		return
 	var label := Label.new()
 	label.name = "SeedLabel"
-	label.text = "Semente do mapa: %d" % RunState.map_seed
+	label.text = "Seed: %d" % RunState.map_seed
 	label.add_theme_font_size_override("font_size", 8)
 	label.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
