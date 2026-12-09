@@ -1,6 +1,6 @@
 class_name MapNodeView
 extends Control
-## Um nó do mapa na tela: desenha o ícone, o anel de estado e recebe o clique.
+## Um nó do mapa na tela: desenha o ícone, o anel de estado e recebe o clique ou seleção por teclado.
 
 signal chosen(view: MapNodeView)
 
@@ -16,6 +16,13 @@ var kind: int = 0
 var icon: Texture2D
 var icon_diameter: float = 22.0
 var static_mode: bool = false  ## true = só desenho (usado na legenda), sem clique/estado
+
+var focused: bool = false:
+	set(value):
+		if focused == value:
+			return
+		focused = value
+		queue_redraw()
 
 var state: State = State.LOCKED:
 	set(value):
@@ -45,7 +52,7 @@ func setup(p_id: String, p_kind: int, p_icon: Texture2D, diameter: float, pixel_
 
 
 func _process(delta: float) -> void:
-	if state == State.AVAILABLE and not static_mode:
+	if (state == State.AVAILABLE or focused) and not static_mode:
 		_t += delta
 		queue_redraw()
 
@@ -73,6 +80,11 @@ func _draw() -> void:
 				draw_arc(c, r + 3.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.3, 1.0), 2.0, true)
 			State.VISITED:
 				draw_arc(c, r + 2.0, 0.0, TAU, 32, Color(0.55, 0.9, 0.6, 0.8), 1.0, true)
+
+		if focused:
+			var focus_pulse := 0.5 + 0.5 * sin(_t * 7.0)
+			draw_circle(c, r + 4.5, Color(1.0, 0.95, 0.65, 0.14 + 0.08 * focus_pulse))
+			draw_arc(c, r + 5.2, 0.0, TAU, 32, Color(1.0, 0.96, 0.75, 0.95), 2.0, true)
 
 	# Fundo escuro atrás do ícone: garante leitura sobre qualquer imagem de fundo.
 	draw_circle(c, r + 1.0, Color(0.04, 0.07, 0.05, 0.85))

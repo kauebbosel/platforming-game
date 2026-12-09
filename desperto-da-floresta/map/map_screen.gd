@@ -3,7 +3,8 @@ extends Control
 ## Tela do mapa de nós. Lê o layout de MapLayout e as imagens de MapTheme.
 ##
 ## Interação (útil para a apresentação):
-##   clique num nó dourado = avança | R = reinicia | L = legenda | H = dicas | P = salva PNG
+##   WASD move entre nós disponíveis | ENTER ou J / clique num nó dourado = avança
+##   R = reinicia | L = legenda | H = dicas | P = salva PNG
 ##
 ## Para ligar ao jogo de verdade depois, conecte o sinal `node_chosen(id, kind)`.
 
@@ -29,6 +30,7 @@ var _views: Dictionary = {}        # id -> MapNodeView
 var _children_of: Dictionary = {}  # id -> Array[String]
 var _walked: Dictionary = {}       # "de>para" -> true (caminho já percorrido)
 var _current_id: String = ""       # "" = ainda na origem
+var _focused_id: String = ""       # nó atualmente destacado para seleção por teclado
 var _lines: Control
 var _marker: Control
 var _legend: Control
@@ -68,7 +70,9 @@ func reset() -> void:
 		(_views[id] as MapNodeView).state = MapNodeView.State.LOCKED
 	for id: String in MapLayout.START:
 		(_views[id] as MapNodeView).state = MapNodeView.State.AVAILABLE
+	_sync_focus(true)
 	_layout()
+
 
 ## Progresso do mapa como dados simples, para o RunState guardar entre salas.
 func export_progress() -> Dictionary:
@@ -88,8 +92,10 @@ func import_progress(progress: Dictionary) -> void:
 	for id: String in states:
 		if _views.has(id):
 			(_views[id] as MapNodeView).state = states[id]
+	_sync_focus(true)
 	_layout()
-	
+
+
 func current_id() -> String:
 	return _current_id
 
@@ -125,12 +131,114 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo:
 		return
 	match key.keycode:
+		KEY_W:
+			_move_focus(Vector2.UP)
+			_mark_input_handled()
+		KEY_S:
+			_move_focus(Vector2.DOWN)
+			_mark_input_handled()
+		KEY_A:
+			_move_focus(Vector2.LEFT)
+			_mark_input_handled()
+		KEY_D:
+			_move_focus(Vector2.RIGHT)
+			_mark_input_handled()
+		KEY_ENTER, KEY_KP_ENTER, KEY_J:
+			_confirm_focused()
+			_mark_input_handled()
 		KEY_R:
 			if not RunState.run_active:  # dentro de uma run, R desfaria o progresso do mapa
 				reset()
 		KEY_L: show_legend = not show_legend
 		KEY_H: show_hints = not show_hints
 		KEY_P: save_screenshot()
+
+
+# ---------------------------------------------------------------- navegação (WASD + ENTER / J)
+
+func _set_focused_id(id: String) -> void:
+	if _focused_id == id:
+		return
+	if _focused_id != "" and _views.has(_focused_id):
+		(_views[_focused_id] as MapNodeView).focused = false
+	_focused_id = id
+	if _focused_id != "" and _views.has(_focused_id):
+		(_views[_focused_id] as MapNodeView).focused = true
+
+
+func _sync_focus(force_pick: bool = false) -> void:
+	var avail: Array[String] = available_ids()
+	if avail.is_empty():
+		_set_focused_id("")
+		return
+	if not force_pick and _focused_id != "" and _focused_id in avail:
+		(_views[_focused_id] as MapNodeView).focused = true
+		return
+	# Escolhe um nó disponível inicial próximo ao centro/atual para facilitar o uso imediato do WASD.
+	var ref_pos: Vector2 = _center_of(_current_id) if (_current_id != "" and _views.has(_current_id)) else _to_screen(MapLayout.ORIGIN)
+	var best_id: String = avail[0]
+	var best_dist: float = INF
+	for id: String in avail:
+		var d: float = _center_of(id).distance_squared_to(ref_pos)
+		if d < best_dist:
+			best_dist = d
+			best_id = id
+	_set_focused_id(best_id)
+
+
+func _move_focus(dir: Vector2) -> void:
+	var avail: Array[String] = available_ids()
+	if avail.is_empty():
+		_set_focused_id("")
+		return
+	if _focused_id == "" or not (_focused_id in avail):
+		_sync_focus(true)
+		return
+	if avail.size() == 1:
+		return
+
+	var cur_pos: Vector2 = _center_of(_focused_id)
+	var best_id: String = ""
+	var best_score: float = INF
+
+	for cand_id: String in avail:
+		if cand_id == _focused_id:
+			continue
+		var delta: Vector2 = _center_of(cand_id) - cur_pos
+		var dist: float = delta.length()
+		if dist <= 0.001:
+			continue
+		var n_delta: Vector2 = delta / dist
+		var alignment: float = n_delta.dot(dir)
+		# Exige componente clara na direção desejada para não trocar de nó por engano.
+		if alignment <= 0.25:
+			continue
+		var perp: float = absf(n_delta.cross(dir))
+		# Penaliza desvios perpendiculares e favorece alvos próximos e alinhados.
+		var score: float = dist * (1.0 + perp * 1.75) / maxf(alignment, 0.25)
+		if score < best_score:
+			best_score = score
+			cand_id
+			best_id = cand_id
+
+	if best_id != "":
+		_set_focused_id(best_id)
+
+
+func _confirm_focused() -> void:
+	if _focused_id == "" or not _views.has(_focused_id):
+		return
+	var v: MapNodeView = _views[_focused_id] as MapNodeView
+	if v.state == MapNodeView.State.AVAILABLE:
+		_on_view_chosen(v)
+
+
+func _mark_input_handled() -> void:
+	if not is_inside_tree():
+		return
+	var vp := get_viewport()
+	if vp != null:
+		vp.set_input_as_handled()
 
 
 # ---------------------------------------------------------------- construção
@@ -235,7 +343,7 @@ func _build_legend() -> void:
 func _build_hints() -> void:
 	_hints = Label.new()
 	_hints.name = "Hints"
-	_hints.text = "Clique num nó dourado  |  L legenda  |  H esconde dicas" if RunState.run_active else "Clique num nó dourado  |  R reinicia  |  L legenda  |  H esconde dicas  |  P salva PNG"
+	_hints.text = "WASD navega  |  ENTER / J ou clique escolhe  |  L legenda  |  H esconde dicas" if RunState.run_active else "WASD navega  |  ENTER / J ou clique escolhe  |  R reinicia  |  L legenda  |  H esconde dicas  |  P salva PNG"
 	_hints.add_theme_font_size_override("font_size", 8)
 	_hints.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 	_hints.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -338,6 +446,7 @@ func _on_view_chosen(view: MapNodeView) -> void:
 	for child in next:
 		(_views[child] as MapNodeView).state = MapNodeView.State.AVAILABLE
 
+	_sync_focus(true)
 	_place_marker()
 	_lines.queue_redraw()
 	node_chosen.emit(view.id, view.kind)
